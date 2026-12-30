@@ -2811,6 +2811,7 @@ window.PYINK_DOCS = {
       "example": "import pyink_react as ink\nfrom pyink_react import Tree\n\ndef App():\n    return Tree(\n        nodes=[\n            {\"label\": \"src\", \"children\": [\n                {\"label\": \"app.py\"},\n                {\"label\": \"widgets\", \"expanded\": False,\n                 \"children\": [\"tree.py\", \"form.py\"]},\n            ]},\n            {\"label\": \"README.md\"},\n        ],\n        on_select=lambda value: print(value),\n    )\n\nink.render(App)"
     },
     {
+      "id": "button",
       "name": "Button",
       "kind": "widget",
       "summary": "Focusable, clickable button with state colors.",
