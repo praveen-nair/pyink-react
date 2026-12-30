@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pyink-react"
-version = "0.0.1"
-description = "React for interactive command-line apps, in Python. A port of Ink."
+version = "0.0.2"
+description = "React for interactive command-line apps, in Python. It starts as a port of Ink, with the same component model, hooks, and Flexbox-style layout, and already adds more widgets than Ink ships and takes it beyond Ink."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "pyink-react contributors" }]
+authors = [{ name = "praveen-nair" }]
 keywords = ["cli", "terminal", "react", "ink", "tui", "rich", "hooks"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -37,7 +37,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://praveen-nair.github.io/pyink-react/"
-Repository = "https://github.com/praveen-nair/pyink-react.git"
+Repository = "https://github.com/praveen-nair/pyink-react"
+Issues = "https://github.com/praveen-nair/pyink-react/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyink_react"]

@@ -160,6 +160,12 @@ class OverlayHandle:
     opened through a given handle are closed automatically when the owning
     component unmounts. See the ``Toast``/``Dialog`` widgets for higher-level
     wrappers built on this.
+
+    Passing ``modal=True`` (or ``inert_parent=True``, a synonym) to ``open``
+    makes the parent (base) tree INACTIVE while that overlay is open: the base
+    tree's keyboard AND mouse handlers are suppressed and focus is trapped in the
+    overlay, so background widgets can be neither typed into nor clicked. A
+    non-modal overlay (a toast) leaves the base tree fully live.
     """
 
     def __init__(self, loop: Any, owned: set[str]) -> None:
@@ -174,6 +180,7 @@ class OverlayHandle:
         offset: tuple[int, int] = (0, 0),
         anchor: "tuple[int, int] | None" = None,
         modal: bool = False,
+        inert_parent: bool = False,
         max_width: "int | None" = None,
         on_dismiss: "Callable[[], Any] | None" = None,
     ) -> str:
@@ -184,6 +191,7 @@ class OverlayHandle:
                 "offset": offset,
                 "anchor": anchor,
                 "modal": modal,
+                "inert_parent": inert_parent,
                 "max_width": max_width,
                 "on_dismiss": on_dismiss,
             }
@@ -223,6 +231,20 @@ def use_overlay() -> "OverlayHandle":
     return handle
 
 
+def use_theme() -> "Theme":
+    """Return the active :class:`~pyink_react.theme.Theme`.
+
+    The theme is whatever was passed to ``render(App, theme=...)`` for the
+    running app, or the global fallback (``ink.DEFAULT`` unless changed via
+    ``set_theme``) when there is no active loop. Unlike most hooks this is safe
+    to call outside a render too, so themed widgets also work under
+    ``render_to_string``.
+    """
+    from .theme import current_theme
+
+    return current_theme()
+
+
 # Imported lazily for typing only; defined in key.py / app.py (M2).
 from typing import TYPE_CHECKING
 
@@ -230,3 +252,4 @@ if TYPE_CHECKING:  # pragma: no cover
     from .app import AppHandle
     from .key import Key
     from .mouse import MouseEvent
+    from .theme import Theme

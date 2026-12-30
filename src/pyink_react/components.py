@@ -167,3 +167,31 @@ def Newline(count: int = 1) -> Element:
 def Spacer() -> Element:
     """Flexible space that pushes siblings apart (Ink ``<Spacer>``)."""
     return Element("spacer", {}, ())
+
+
+def ErrorBoundary(
+    *children: Child,
+    fallback: Any = None,
+    on_error: Callable[[BaseException], None] | None = None,
+) -> Element:
+    """Render ``children``, but show ``fallback`` if any of them raise.
+
+    If resolving the protected subtree raises during a render, the boundary
+    renders ``fallback`` instead of crashing the whole app:
+
+    - ``fallback`` may be an element/component, a plain string, or a callable
+      ``fallback(error)`` that returns what to render. If omitted, a default
+      one-line red error message is shown.
+    - ``on_error(error)`` is called once each render the subtree fails (handy
+      for logging). It must not raise.
+
+    The boundary re-evaluates every render: if a later render's children no
+    longer raise, it recovers automatically and shows them again. Errors from
+    event handlers, effects or timers are NOT caught here (only errors raised
+    while rendering the subtree) — those paths have their own handling.
+    """
+    return Element(
+        "errorboundary",
+        {"fallback": fallback, "on_error": on_error},
+        children,
+    )

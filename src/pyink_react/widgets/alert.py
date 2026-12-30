@@ -14,12 +14,13 @@ from typing import Any
 
 from ..components import Box, Text
 
-# variant -> (color, icon) — shared palette with Toast / StatusMessage.
-_VARIANTS: dict[str, tuple[str, str]] = {
-    "info": ("cyan", "ℹ"),
-    "success": ("green", "✔"),
-    "warning": ("yellow", "⚠"),
-    "error": ("red", "✖"),
+# variant -> icon (shared with Toast / StatusMessage). The color is resolved
+# from the active theme at render time via pyink_react.theme.variant_color.
+_VARIANT_ICONS: dict[str, str] = {
+    "info": "ℹ",
+    "success": "✔",
+    "warning": "⚠",
+    "error": "✖",
 }
 
 
@@ -38,7 +39,11 @@ def Alert(
     follows (indented to align under the title text). Override the glyph with
     ``icon``; set ``width`` for a fixed content width (else it fits content).
     """
-    color, default_icon = _VARIANTS.get(variant, _VARIANTS["info"])
+    from ..theme import variant_color
+
+    color, default_icon = variant_color(variant), _VARIANT_ICONS.get(
+        variant, _VARIANT_ICONS["info"]
+    )
     glyph = icon if icon is not None else default_icon
 
     lines: list[Any] = []

@@ -15,8 +15,9 @@ htmlcov/
 *.log
 .DS_Store
 
-# Markdown: track only README.md (root and docs/); ignore all other *.md
-# (planning notes, local instruction files like BUILD.md / PYPI.md, etc.)
+# Markdown: track only README.md (root and docs/) and HISTORY.md; ignore all
+# other *.md (planning notes, local instruction files like BUILD.md / PYPI.md, etc.)
 *.md
 !README.md
 !docs/README.md
+!HISTORY.md

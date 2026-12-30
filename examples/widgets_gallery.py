@@ -20,6 +20,7 @@ Tabs:
     Overlays  Toast, Dialog, and a slash-command palette (all click/key driven)
     Data      Table, ScrollView, FilteredSelect, TextArea
     Style     Badge, StatusMessage, Alert, Divider, BigText, Gradient
+    Markdown  Markdown — headings, inline styles, syntax-highlighted code
     About     static Text / Box styling
 """
 
@@ -38,6 +39,7 @@ from pyink_react import (
     FilteredSelect,
     Gradient,
     Link,
+    Markdown,
     MultiSelect,
     PasswordInput,
     ProgressBar,
@@ -126,7 +128,7 @@ def AboutPanel():
     return Box(
         Text("pyink-react widgets", bold=True, color="cyan"),
         Text("TextInput · PasswordInput · Select · MultiSelect · ConfirmInput"),
-        Text("Link · Spinner · ProgressBar · Tabs · Button"),
+        Text("Link · Spinner · ProgressBar · Tabs · Button · Markdown"),
         Text("React-for-CLIs in Python — rich only, no Yoga, no curses.",
              dim_color=True),
         flex_direction="column",
@@ -359,6 +361,38 @@ def StylePanel():
     )
 
 
+def MarkdownPanel():
+    doc = (
+        "# Markdown widget\n"
+        "\n"
+        "Renders **bold**, *italic*, and `inline code`, plus lists,\n"
+        "blockquotes, rules, and syntax-highlighted code blocks.\n"
+        "\n"
+        "- Pure function component\n"
+        "- Degrades to plain text when highlighting is off\n"
+        "\n"
+        "```python\n"
+        "def App():\n"
+        "    return ink.Markdown(SOURCE, width=50)\n"
+        "\n"
+        "ink.render(App)\n"
+        "```\n"
+        "\n"
+        "```json\n"
+        '{ "name": "pyink-react", "version": "0.0.2" }\n'
+        "```\n"
+        "\n"
+        "> Code blocks tagged with a language are highlighted.\n"
+    )
+    return Box(
+        Text("Markdown — headings, inline styles, highlighted code",
+             bold=True, color="cyan"),
+        Markdown(doc, width=50),
+        flex_direction="column",
+        gap=0,
+    )
+
+
 def App():
     app = use_app()
 
@@ -374,6 +408,7 @@ def App():
                 {"label": "Overlays", "content": OverlaysPanel},
                 {"label": "Data", "content": DataPanel},
                 {"label": "Style", "content": StylePanel},
+                {"label": "Markdown", "content": MarkdownPanel},
                 {"label": "Link", "content": LinkPanel},
                 {"label": "About", "content": AboutPanel},
             ],

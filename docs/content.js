@@ -1,13 +1,13 @@
 /* pyink-react documentation data — generated; consumed by app.js as window.PYINK_DOCS. */
 window.PYINK_DOCS = {
-  "version": "0.0.1",
+  "version": "0.0.2",
   "overview": {
     "title": "pyink-react",
     "tagline": "React for interactive command-line apps, in Python.",
     "blocks": [
       {
         "type": "p",
-        "html": "<b>pyink-react</b> is a Python port of <b>Ink</b>, the React-for-CLIs library. You build terminal UIs out of function components and hooks, lay them out with a Flexbox model, and render to the terminal using the <code>rich</code> library — no Yoga, no curses, no figlet. It is heavily inspired by <a href=\"https://github.com/vadimdemedes/ink\">vadimdemedes/ink</a>, but the API is Pythonic: <code>snake_case</code> names, keyword arguments, and positional children instead of JSX."
+        "html": "<b>pyink-react</b> starts as a Python port of <b>Ink</b>, the React-for-CLIs library, and already adds more widgets than Ink ships and takes it beyond Ink. You build terminal UIs out of function components and hooks, lay them out with a Flexbox model, and render to the terminal using the <code>rich</code> library — no Yoga, no curses, no figlet. It is heavily inspired by <a href=\"https://github.com/vadimdemedes/ink\">vadimdemedes/ink</a>, but the API is Pythonic: <code>snake_case</code> names, keyword arguments, and positional children instead of JSX."
       },
       {
         "type": "p",
@@ -112,7 +112,9 @@ window.PYINK_DOCS = {
         "static",
         "transform",
         "newline",
-        "spacer"
+        "spacer",
+        "grid",
+        "error_boundary"
       ]
     },
     {
@@ -131,7 +133,8 @@ window.PYINK_DOCS = {
         "use_stdout",
         "use_stderr",
         "use_terminal_size",
-        "use_overlay"
+        "use_overlay",
+        "use_theme"
       ]
     },
     {
@@ -143,7 +146,10 @@ window.PYINK_DOCS = {
         "confirminput",
         "select",
         "filteredselect",
-        "multiselect"
+        "groupedselect",
+        "multiselect",
+        "form",
+        "tree"
       ]
     },
     {
@@ -159,7 +165,16 @@ window.PYINK_DOCS = {
         "bigtext",
         "gradient",
         "table",
-        "scrollview"
+        "scrollview",
+        "markdown",
+        "codeblock",
+        "codediff",
+        "sparkline",
+        "barchart",
+        "image",
+        "collapsible",
+        "keyhint",
+        "tasklist"
       ]
     },
     {
@@ -186,7 +201,8 @@ window.PYINK_DOCS = {
         "render_to_string",
         "enable_mouse",
         "set_alternate_screen",
-        "get_screen_size"
+        "get_screen_size",
+        "theme"
       ]
     }
   ],
@@ -195,8 +211,10 @@ window.PYINK_DOCS = {
     "text",
     "static",
     "transform",
+    "error_boundary",
     "newline",
     "spacer",
+    "grid",
     "use_state",
     "use_effect",
     "use_input",
@@ -211,13 +229,17 @@ window.PYINK_DOCS = {
     "use_stderr",
     "use_terminal_size",
     "use_overlay",
+    "use_theme",
     "textinput",
     "textarea",
     "passwordinput",
     "confirminput",
     "select",
     "filteredselect",
+    "groupedselect",
     "multiselect",
+    "form",
+    "tree",
     "spinner",
     "progressbar",
     "badge",
@@ -229,6 +251,15 @@ window.PYINK_DOCS = {
     "gradient",
     "table",
     "scrollview",
+    "markdown",
+    "codeblock",
+    "codediff",
+    "sparkline",
+    "barchart",
+    "image",
+    "collapsible",
+    "keyhint",
+    "tasklist",
     "button",
     "clickable",
     "link",
@@ -236,6 +267,7 @@ window.PYINK_DOCS = {
     "use_toast",
     "use_dialog",
     "use_command_palette",
+    "theme",
     "render",
     "render_to_string",
     "enable_mouse",
@@ -572,7 +604,69 @@ window.PYINK_DOCS = {
           "desc": "A growing, empty element."
         }
       ],
-      "example": "import pyink_react as ink\n\ndef App():\n    return ink.Box(\n        ink.Text('app', bold=True),\n        ink.Spacer(),\n        ink.Text('v0.0.1', dim_color=True),\n        width=30,\n    )\n\nink.render(App)"
+      "example": "import pyink_react as ink\n\ndef App():\n    return ink.Box(\n        ink.Text('app', bold=True),\n        ink.Spacer(),\n        ink.Text('v0.0.2', dim_color=True),\n        width=30,\n    )\n\nink.render(App)"
+    },
+    {
+      "id": "grid",
+      "name": "Grid",
+      "kind": "component",
+      "summary": "Flow children into a fixed number of columns.",
+      "sig": "Grid(*children, columns=2, gap=0, column_gap=None, row_gap=None, cell_width=None, align_items='flex-start')",
+      "desc": "<p><code>Grid</code> flows its children left-to-right, top-to-bottom into <code>columns</code> columns, wrapping to a new row every <code>columns</code> items. The final row is padded with empty cells so the columns stay aligned. It is presentational (no hooks) and built on <code>Box</code>, so it composes with any children.</p><p><code>column_gap</code> / <code>row_gap</code> (each defaulting to <code>gap</code>) space the cells. By default every cell sizes to its own content; pass <code>cell_width=N</code> to fix each cell to <code>N</code> columns wide, which is what makes the columns line up across rows (the terminal lays each row out independently otherwise). <code>align_items</code> sets each row's cross-axis alignment.</p>",
+      "propsTitle": "Arguments",
+      "props": [
+        {
+          "name": "*children",
+          "type": "Element",
+          "def": null,
+          "desc": "The grid items, flowed in order into the columns."
+        },
+        {
+          "name": "columns",
+          "type": "int",
+          "def": "2",
+          "desc": "Number of columns (clamped to at least 1)."
+        },
+        {
+          "name": "gap",
+          "type": "int",
+          "def": "0",
+          "desc": "Default spacing used for both axes when column_gap/row_gap are unset."
+        },
+        {
+          "name": "column_gap",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Horizontal space between cells; defaults to gap."
+        },
+        {
+          "name": "row_gap",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Vertical space between rows; defaults to gap."
+        },
+        {
+          "name": "cell_width",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Fix every cell to this width so columns align across rows; omit for content width."
+        },
+        {
+          "name": "align_items",
+          "type": "str",
+          "def": "'flex-start'",
+          "desc": "Each row's cross-axis alignment."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of row Boxes (the grid)."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Grid, Badge\n\ndef App():\n    return Grid(\n        Badge(\"one\"), Badge(\"two\"), Badge(\"three\"),\n        Badge(\"four\"), Badge(\"five\"),\n        columns=3, column_gap=2, row_gap=1, cell_width=10,\n    )\n\nink.render(App)"
     },
     {
       "id": "use_state",
@@ -907,7 +1001,7 @@ window.PYINK_DOCS = {
       "kind": "hook",
       "summary": "Low-level handle to mount floating overlay content.",
       "sig": "use_overlay() -> OverlayHandle",
-      "desc": "<p><code>use_overlay</code> returns a low-level <code>OverlayHandle</code> for mounting floating content above the main UI at an absolute position. It is the primitive that <code>use_toast</code>, <code>use_dialog</code> and <code>use_command_palette</code> are built on; reach for those higher-level hooks first and use this directly only for custom overlays.</p>",
+      "desc": "<p><code>use_overlay</code> returns a low-level <code>OverlayHandle</code> for mounting floating content above the main UI at an absolute position. It is the primitive that <code>use_toast</code>, <code>use_dialog</code> and <code>use_command_palette</code> are built on; reach for those higher-level hooks first and use this directly only for custom overlays.</p><p><code>handle.open(render, *, position, offset, anchor, modal, inert_parent, max_width, on_dismiss)</code> mounts an overlay and returns its id. <code>modal=True</code> makes the parent (base) tree inactive while the overlay is open: the base tree's keyboard AND mouse handlers are suppressed and focus is trapped in the overlay, so background widgets can be neither typed into nor clicked (<code>inert_parent=True</code> is an accepted synonym).</p>",
       "propsTitle": "Arguments",
       "props": [],
       "outputs": [
@@ -1265,6 +1359,79 @@ window.PYINK_DOCS = {
       "example": "import pyink_react as ink\n\nITEMS = [{'label': c, 'value': c} for c in\n         ['apple', 'apricot', 'banana', 'cherry', 'date']]\n\ndef App():\n    return ink.FilteredSelect(\n        items=ITEMS,\n        placeholder='search fruit...',\n        max_visible=4,\n        on_select=lambda it: ink.use_app().exit(),\n    )\n\nink.render(App)"
     },
     {
+      "id": "groupedselect",
+      "name": "GroupedSelect",
+      "kind": "widget",
+      "summary": "Single-choice list with section headers.",
+      "sig": "GroupedSelect(*, groups, on_select=None, on_highlight=None, focus=True, indicator='❱', highlight_color='cyan', indicator_component=None, item_component=None, header_component=None)",
+      "desc": "<p><code>GroupedSelect</code> is like <code>Select</code>, but the options are organised into titled groups. Each group draws a dim, non-selectable header followed by its items, indented. Up/Down navigation moves only between the selectable items and skips the headers (wrapping across group boundaries), so the list behaves like one flat chooser with visual sections — the pattern you see in a command palette (Recent / Files / Commands) or a grouped settings menu.</p><p><code>groups</code> is a list of <code>{'title': str, 'items': [...]}</code> mappings, where each item is a <code>{'label', 'value'}</code> dict or a plain string. Enter fires <code>on_select(item)</code> with the highlighted item dict; <code>on_highlight(item)</code> fires as the highlight moves. Customise rendering with <code>indicator_component(item, selected)</code>, <code>item_component(item, selected)</code> and <code>header_component(title)</code>.</p><p>With mouse mode enabled (<code>pyink_react.enable_mouse()</code>) a left click on an item highlights and selects it; headers are not clickable; hovering an item highlights it. Outside a live render (<code>render_to_string</code>) it draws every group and item with no highlight.</p>",
+      "props": [
+        {
+          "name": "groups",
+          "type": "list[Mapping]",
+          "def": null,
+          "desc": "Sections, each <code>{'title': str, 'items': list}</code>. Items are <code>{'label','value'}</code> dicts or plain strings."
+        },
+        {
+          "name": "on_select",
+          "type": "Callable[[dict],None]|None",
+          "def": "None",
+          "desc": "Fires with the highlighted item dict on Enter (or a click)."
+        },
+        {
+          "name": "on_highlight",
+          "type": "Callable[[dict],None]|None",
+          "def": "None",
+          "desc": "Fires with the item dict when the highlight moves."
+        },
+        {
+          "name": "focus",
+          "type": "bool",
+          "def": "True",
+          "desc": "Gate keyboard input. When False the list is inert."
+        },
+        {
+          "name": "indicator",
+          "type": "str",
+          "def": "'❱'",
+          "desc": "Glyph marking the highlighted item."
+        },
+        {
+          "name": "highlight_color",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Color (and bold) of the highlighted item."
+        },
+        {
+          "name": "indicator_component",
+          "type": "Callable[[dict,bool],Any]|None",
+          "def": "None",
+          "desc": "Render the left indicator yourself (item, is_selected)."
+        },
+        {
+          "name": "item_component",
+          "type": "Callable[[dict,bool],Any]|None",
+          "def": "None",
+          "desc": "Render an item's label yourself (item, is_selected)."
+        },
+        {
+          "name": "header_component",
+          "type": "Callable[[str],Any]|None",
+          "def": "None",
+          "desc": "Render a group header yourself (title)."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box: a header row per group followed by its item rows."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import GroupedSelect\n\ndef App():\n    return GroupedSelect(\n        groups=[\n            {\"title\": \"Recent\", \"items\": [\"app.py\", \"tree.py\"]},\n            {\"title\": \"Commands\", \"items\": [\n                {\"label\": \"Rebuild\", \"value\": \"cmd:build\"},\n                {\"label\": \"Run tests\", \"value\": \"cmd:test\"},\n            ]},\n        ],\n        on_select=lambda item: print(item[\"value\"]),\n    )\n\nink.render(App)"
+    },
+    {
       "id": "multiselect",
       "name": "MultiSelect",
       "kind": "widget",
@@ -1615,21 +1782,86 @@ window.PYINK_DOCS = {
       "sig": "Line(text=None, *, align='center', width=40, char='─', color='bright_black', text_color=None, bold=False, italic=False, dim_color=False, padding=1, padding_left=0, padding_right=0)",
       "desc": "<p><code>Line</code> draws a single-row rule and lays a label on top of it. Unlike <code>Divider</code> (which only centers its title), <code>Line</code> places the text <code>left</code> / <code>center</code> / <code>right</code>, styles the fill and the label independently (<code>color</code>, <code>text_color</code>, <code>bold</code>, <code>italic</code>, <code>dim_color</code>), and pads around the label with <code>padding</code>. <code>width</code> is the total visible width; an overlong label is truncated with an ellipsis.</p>",
       "props": [
-        { "name": "text", "type": "any|None", "def": "None", "desc": "Label drawn on the rule. Omit for a plain rule." },
-        { "name": "align", "type": "'left'|'center'|'right'", "def": "'center'", "desc": "Where the label sits within the rule." },
-        { "name": "width", "type": "int", "def": "40", "desc": "Total visible width of the rule in cells." },
-        { "name": "char", "type": "str", "def": "'─'", "desc": "Glyph used to draw the fill." },
-        { "name": "color", "type": "str|None", "def": "'bright_black'", "desc": "Color of the fill (and label, unless text_color is set)." },
-        { "name": "text_color", "type": "str|None", "def": "None", "desc": "Color of the label text; falls back to color." },
-        { "name": "bold", "type": "bool", "def": "False", "desc": "Bold label." },
-        { "name": "italic", "type": "bool", "def": "False", "desc": "Italic label." },
-        { "name": "dim_color", "type": "bool", "def": "False", "desc": "Dim the label." },
-        { "name": "padding", "type": "int", "def": "1", "desc": "Spaces between the label and the fill it touches." },
-        { "name": "padding_left", "type": "int", "def": "0", "desc": "Blank cells indented before the whole rule." },
-        { "name": "padding_right", "type": "int", "def": "0", "desc": "Blank cells after the whole rule." }
+        {
+          "name": "text",
+          "type": "any|None",
+          "def": "None",
+          "desc": "Label drawn on the rule. Omit for a plain rule."
+        },
+        {
+          "name": "align",
+          "type": "'left'|'center'|'right'",
+          "def": "'center'",
+          "desc": "Where the label sits within the rule."
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "def": "40",
+          "desc": "Total visible width of the rule in cells."
+        },
+        {
+          "name": "char",
+          "type": "str",
+          "def": "'─'",
+          "desc": "Glyph used to draw the fill."
+        },
+        {
+          "name": "color",
+          "type": "str|None",
+          "def": "'bright_black'",
+          "desc": "Color of the fill (and label, unless text_color is set)."
+        },
+        {
+          "name": "text_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of the label text; falls back to color."
+        },
+        {
+          "name": "bold",
+          "type": "bool",
+          "def": "False",
+          "desc": "Bold label."
+        },
+        {
+          "name": "italic",
+          "type": "bool",
+          "def": "False",
+          "desc": "Italic label."
+        },
+        {
+          "name": "dim_color",
+          "type": "bool",
+          "def": "False",
+          "desc": "Dim the label."
+        },
+        {
+          "name": "padding",
+          "type": "int",
+          "def": "1",
+          "desc": "Spaces between the label and the fill it touches."
+        },
+        {
+          "name": "padding_left",
+          "type": "int",
+          "def": "0",
+          "desc": "Blank cells indented before the whole rule."
+        },
+        {
+          "name": "padding_right",
+          "type": "int",
+          "def": "0",
+          "desc": "Blank cells after the whole rule."
+        }
       ],
       "outputs": [
-        { "name": "return", "type": "Element", "def": null, "desc": "A one-row rule element." }
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A one-row rule element."
+        }
       ],
       "example": "import pyink_react as ink\nfrom pyink_react import Line\n\ndef App():\n    return ink.Box(\n        Line('Section', align='left', width=30),\n        Line('Status', align='center', width=30),\n        Line('v1.0', align='right', width=30, char='='),\n        Line(width=30),\n        Line('Build', color='cyan', text_color='yellow', bold=True, padding=2, width=30),\n        flex_direction='column',\n    )\n\nink.render(App)"
     },
@@ -1718,8 +1950,8 @@ window.PYINK_DOCS = {
       "name": "Table",
       "kind": "widget",
       "summary": "Data table with columns, cell renderers and click handlers.",
-      "sig": "Table(*, data: list[dict], columns: list[dict]|None=None, border_style='round', border_color=None, header_color='cyan', cell_renderer=None, on_row_click=None, hover_color='yellow')",
-      "desc": "<p><code>Table</code> renders a list of row dicts. When <code>columns</code> is omitted the keys of the first row are used; otherwise each column dict controls one column, e.g. <code>{'key': 'name', 'header': 'Name', 'on_click': fn}</code>.</p><p>Provide a <code>cell_renderer</code> to customize cell content, and wire <code>on_row_click(row, index)</code> plus per-column <code>on_click(value, row, column, row_index)</code> for interactivity (mouse must be enabled). <code>hover_color</code> highlights the row under the cursor.</p>",
+      "sig": "Table(*, data: list[dict], columns: list[dict]|None=None, border_style='round', border_color=None, header_color='cyan', cell_renderer=None, on_row_click=None, hover_color='yellow', sortable=False, selectable=False, focus=True, on_select=None, on_highlight=None, highlight_color='cyan', page_size=None)",
+      "desc": "<p><code>Table</code> renders a list of row dicts. When <code>columns</code> is omitted the keys of the first row are used; otherwise each column dict controls one column, e.g. <code>{'key': 'name', 'header': 'Name', 'align': 'right', 'on_click': fn, 'sortable': True}</code>.</p><p>Provide a <code>cell_renderer</code> to customize cell content, and wire <code>on_row_click(row, index)</code> plus per-column <code>on_click(value, row, column, row_index)</code> for interactivity (mouse must be enabled). <code>hover_color</code> highlights the row under the cursor.</p><p>Three opt-in upgrades (each inert unless its prop is set): <code>sortable=True</code> (or a column's <code>sortable</code>) makes headers clickable to cycle ascending/descending/off with a &#9650;/&#9660; glyph; <code>selectable=True</code> adds a keyboard-navigable highlighted row (Up/Down, Home/End, PageUp/PageDown) that fires <code>on_select(row, row_index)</code> on Enter or Space; <code>page_size=N</code> windows the rows with a <code>Page i/j</code> footer. In every callback <code>row_index</code> is the index into the original <code>data</code>, not the on-screen (sorted/paged) position.</p>",
       "props": [
         {
           "name": "data",
@@ -1762,6 +1994,36 @@ window.PYINK_DOCS = {
           "type": "str",
           "def": "'yellow'",
           "desc": "Highlight color for the hovered row."
+        },
+        {
+          "name": "sortable",
+          "type": "bool",
+          "def": "False",
+          "desc": "Make all headers clickable to sort (or set <code>sortable</code> on a single column). Click cycles ascending, descending, off."
+        },
+        {
+          "name": "selectable",
+          "type": "bool",
+          "def": "False",
+          "desc": "Add a keyboard-navigable highlighted row (Up/Down, Home/End, PageUp/PageDown)."
+        },
+        {
+          "name": "focus",
+          "type": "bool",
+          "def": "True",
+          "desc": "Whether selection keys are active for this table."
+        },
+        {
+          "name": "highlight_color",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Tint applied to the selected row when <code>selectable</code>."
+        },
+        {
+          "name": "page_size",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Show this many rows per page with a <code>Page i/j</code> footer; selection walks across pages."
         }
       ],
       "outputs": [
@@ -1782,9 +2044,21 @@ window.PYINK_DOCS = {
           "type": "callback",
           "def": "None",
           "desc": "Per-column click handler set on a column dict."
+        },
+        {
+          "name": "on_select(row: dict, row_index: int)",
+          "type": "callback",
+          "def": "None",
+          "desc": "Fired on Enter/Space (or click) when selectable; row_index is the original data index."
+        },
+        {
+          "name": "on_highlight(row: dict, row_index: int)",
+          "type": "callback",
+          "def": "None",
+          "desc": "Fired as the highlight moves when selectable."
         }
       ],
-      "example": "import pyink_react as ink\n\nDATA = [\n    {'name': 'alice', 'role': 'admin'},\n    {'name': 'bob', 'role': 'user'},\n]\nCOLS = [\n    {'key': 'name', 'header': 'Name'},\n    {'key': 'role', 'header': 'Role'},\n]\n\ndef App():\n    return ink.Table(\n        data=DATA, columns=COLS,\n        on_row_click=lambda row, i: None,\n    )\n\nink.render(App)"
+      "example": "import pyink_react as ink\n\nDATA = [\n    {'name': 'alice', 'role': 'admin', 'score': 92},\n    {'name': 'bob', 'role': 'user', 'score': 70},\n    {'name': 'cleo', 'role': 'user', 'score': 85},\n]\nCOLS = [\n    {'key': 'name', 'header': 'Name', 'sortable': True},\n    {'key': 'role', 'header': 'Role'},\n    {'key': 'score', 'header': 'Score', 'align': 'right', 'sortable': True},\n]\n\ndef App():\n    return ink.Table(\n        data=DATA, columns=COLS,\n        selectable=True, page_size=2,\n        on_select=lambda row, i: None,\n    )\n\nink.enable_mouse()\nink.render(App)"
     },
     {
       "id": "scrollview",
@@ -1842,7 +2116,701 @@ window.PYINK_DOCS = {
       "example": "import pyink_react as ink\n\ndef App():\n    lines = [f'line {i}' for i in range(100)]\n    return ink.ScrollView(lines=lines, height=8, follow=True)\n\nink.render(App)"
     },
     {
-      "id": "button",
+      "id": "markdown",
+      "name": "Markdown",
+      "kind": "widget",
+      "summary": "Render a Markdown string as styled terminal elements.",
+      "sig": "Markdown(source, *, width=60, highlight=True, rule_char='─', code_border_color='bright_black', quote_bar_color='yellow', bullet_color='cyan')",
+      "desc": "<p><code>Markdown</code> parses a Markdown <code>source</code> string and returns a column of styled elements — it is a first-class widget, so it flex-lays-out alongside everything else (no opaque pre-rendered block). It handles ATX headings (h1/h2/h3, colored magenta/cyan/green), paragraphs with inline <code>**bold**</code>, <code>*italic*</code> and <code>`code`</code>, bulleted and ordered lists, blockquotes, horizontal rules, and fenced code blocks.</p><p>Fenced code blocks that carry a language tag (<code>```python</code>, <code>```json</code>, anything Pygments supports) are <b>syntax-highlighted</b>: rich/Pygments highlights the code to an ANSI string, which is wrapped in ordinary <code>Text</code> rows so the code block stays part of the layout. Highlighting is a styled-terminal feature — it degrades gracefully to plain dim text when the language is unknown, highlighting is unavailable, <code>highlight=False</code>, or the renderer is in plain/snapshot mode. The only dependency is <code>rich</code> (Pygments ships with it).</p>",
+      "props": [
+        {
+          "name": "source",
+          "type": "str",
+          "def": null,
+          "desc": "The Markdown text to render."
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "def": "60",
+          "desc": "Visible width used for horizontal rules."
+        },
+        {
+          "name": "highlight",
+          "type": "bool",
+          "def": "True",
+          "desc": "Syntax-highlight language-tagged fenced code blocks; falls back to plain text when off or unavailable."
+        },
+        {
+          "name": "rule_char",
+          "type": "str",
+          "def": "'─'",
+          "desc": "Glyph used to draw horizontal rules (---)."
+        },
+        {
+          "name": "code_border_color",
+          "type": "str",
+          "def": "'bright_black'",
+          "desc": "Border color of fenced code blocks."
+        },
+        {
+          "name": "quote_bar_color",
+          "type": "str",
+          "def": "'yellow'",
+          "desc": "Color of the blockquote bar."
+        },
+        {
+          "name": "bullet_color",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Color of list bullets and numbers."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of styled Markdown rows."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Markdown\n\nDOC = '''# pyink-react\n\nA port of **Ink** with `snake_case` and *no JSX*.\n\n- Pure function components\n- Flexbox layout via `Box`\n\n```python\ndef App():\n    return ink.Box(ink.Text(\"hello\", bold=True))\n\nink.render(App)\n```\n\n> It renders real terminal UIs.\n'''\n\ndef App():\n    return Markdown(DOC, width=50)\n\nink.render(App)"
+    },
+    {
+      "id": "codeblock",
+      "name": "CodeBlock",
+      "kind": "widget",
+      "summary": "A standalone syntax-highlighted code block.",
+      "sig": "CodeBlock(code, *, language=None, line_numbers=False, highlight=True, border=True, border_style='round', border_color='bright_black', number_color='bright_black')",
+      "desc": "<p><code>CodeBlock</code> renders a chunk of source code with syntax highlighting, optionally boxed and with line numbers. It is presentational (no hooks) and shares its highlighter with <code>Markdown</code>: rich/Pygments colors the code to an ANSI string that is wrapped in ordinary <code>Text</code> rows, so the block stays a first-class part of the layout rather than an opaque pre-rendered chunk.</p><p><code>language</code> is a Pygments lexer name (<code>python</code>, <code>json</code>, <code>bash</code>, <code>rust</code>, …); when set (and <code>highlight</code> is True) the code is colorized, otherwise it falls back to plain dim text — the same graceful degrade applies for an unknown language, when highlighting is unavailable, or in plain/snapshot mode. Pass <code>border=False</code> for a bare block, <code>line_numbers=True</code> to prefix each row with a dim right-aligned line number, and <code>highlight=False</code> to force plain text. The only dependency is <code>rich</code> (Pygments ships with it).</p>",
+      "props": [
+        {
+          "name": "code",
+          "type": "str",
+          "def": null,
+          "desc": "The source code to render. A single trailing newline is dropped; interior blanks are kept."
+        },
+        {
+          "name": "language",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Pygments lexer name. None (or an unknown name) renders plain dim text."
+        },
+        {
+          "name": "line_numbers",
+          "type": "bool",
+          "def": "False",
+          "desc": "Prefix each row with a dim, right-aligned line number."
+        },
+        {
+          "name": "highlight",
+          "type": "bool",
+          "def": "True",
+          "desc": "Syntax-highlight when a language is set; False forces plain text."
+        },
+        {
+          "name": "border",
+          "type": "bool",
+          "def": "True",
+          "desc": "Wrap the block in a frame; False for a bare block."
+        },
+        {
+          "name": "border_style",
+          "type": "str",
+          "def": "'round'",
+          "desc": "Border style when bordered."
+        },
+        {
+          "name": "border_color",
+          "type": "str",
+          "def": "'bright_black'",
+          "desc": "Border color when bordered."
+        },
+        {
+          "name": "number_color",
+          "type": "str",
+          "def": "'bright_black'",
+          "desc": "Color of the line-number gutter."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of code rows (optionally bordered / numbered)."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import CodeBlock\n\nCODE = '''def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a'''\n\ndef App():\n    return CodeBlock(CODE, language=\"python\", line_numbers=True)\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "codediff",
+      "name": "CodeDiff",
+      "kind": "widget",
+      "summary": "A colored unified-diff view.",
+      "sig": "CodeDiff(*, before=None, after=None, diff=None, from_file='a', to_file='b', context=3, line_numbers=False, border=False, border_style='round', border_color='bright_black', add_color='green', remove_color='red', context_color=None, header_color='cyan', number_color='bright_black')",
+      "desc": "<p><code>CodeDiff</code> renders a diff the way <code>git diff</code> does in a terminal: added lines green with a <code>+</code> gutter, removed lines red with a <code>-</code> gutter, context lines dim, and <code>@@</code> hunk headers in cyan. It is presentational (no hooks, no new dependencies, diffing with the standard library's <code>difflib</code>) so it renders the same in a live app or under <code>render_to_string</code>.</p><p>Feed it either way: pass <code>before</code> and <code>after</code> to have it compute a unified diff (with <code>context</code> lines of surrounding context and <code>from_file</code>/<code>to_file</code> labels), or pass a ready-made <code>diff</code> string (for example the output of <code>git diff</code>) to render verbatim. Set <code>line_numbers=True</code> to add an old/new line-number gutter (blank on the side a line does not exist in), and <code>border=True</code> to frame the view. The colors are all overridable; identical inputs (or an empty diff) render a dim <code>(no changes)</code> row.</p>",
+      "props": [
+        {
+          "name": "before",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Original text; diffed against 'after' when 'diff' is not given."
+        },
+        {
+          "name": "after",
+          "type": "str|None",
+          "def": "None",
+          "desc": "New text; diffed against 'before'."
+        },
+        {
+          "name": "diff",
+          "type": "str|None",
+          "def": "None",
+          "desc": "A ready-made unified-diff string to render verbatim (overrides before/after)."
+        },
+        {
+          "name": "from_file",
+          "type": "str",
+          "def": "'a'",
+          "desc": "Label for the --- header when diffing before/after."
+        },
+        {
+          "name": "to_file",
+          "type": "str",
+          "def": "'b'",
+          "desc": "Label for the +++ header when diffing before/after."
+        },
+        {
+          "name": "context",
+          "type": "int",
+          "def": "3",
+          "desc": "Unified-diff context size when diffing before/after."
+        },
+        {
+          "name": "line_numbers",
+          "type": "bool",
+          "def": "False",
+          "desc": "Prefix each row with an old/new line-number gutter."
+        },
+        {
+          "name": "border",
+          "type": "bool",
+          "def": "False",
+          "desc": "Wrap the diff in a frame."
+        },
+        {
+          "name": "add_color",
+          "type": "str|None",
+          "def": "'green'",
+          "desc": "Color of added (+) lines."
+        },
+        {
+          "name": "remove_color",
+          "type": "str|None",
+          "def": "'red'",
+          "desc": "Color of removed (-) lines."
+        },
+        {
+          "name": "context_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of context lines; dim when None."
+        },
+        {
+          "name": "header_color",
+          "type": "str|None",
+          "def": "'cyan'",
+          "desc": "Color of @@ hunk and file (---/+++) headers."
+        },
+        {
+          "name": "number_color",
+          "type": "str|None",
+          "def": "'bright_black'",
+          "desc": "Color of the line-number gutter."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of colored diff rows (optionally bordered / numbered)."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import CodeDiff\n\nBEFORE = 'host = \"localhost\"\\nport = 8080\\n'\nAFTER = 'host = \"0.0.0.0\"\\nport = 9090\\n'\n\ndef App():\n    return CodeDiff(\n        before=BEFORE, after=AFTER,\n        from_file=\"config\", to_file=\"config\",\n        line_numbers=True,\n    )\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "sparkline",
+      "name": "Sparkline",
+      "kind": "widget",
+      "summary": "A compact single-line trend chart.",
+      "sig": "Sparkline(data, *, color='cyan', min_value=None, max_value=None)",
+      "desc": "<p><code>Sparkline</code> draws a one-line trend from a list of numbers using the eight Unicode block ticks (▁▂▃▄▅▆▇█), one glyph per value. It is presentational (no hooks, no dependencies), so it renders the same in a live app or under <code>render_to_string</code> and drops inline anywhere a <code>Text</code> fits.</p><p>By default the ticks map the data's own min..max onto the eight heights; pass <code>min_value</code> / <code>max_value</code> to pin the scale (so several sparklines stay comparable). A flat series renders a uniform mid tick, an empty list renders nothing, and non-numeric entries are treated as zero.</p>",
+      "props": [
+        {
+          "name": "data",
+          "type": "list[number]",
+          "def": null,
+          "desc": "The series. One tick glyph is drawn per value."
+        },
+        {
+          "name": "color",
+          "type": "str|None",
+          "def": "'cyan'",
+          "desc": "Color of the sparkline."
+        },
+        {
+          "name": "min_value",
+          "type": "float|None",
+          "def": "None",
+          "desc": "Pin the low end of the scale; defaults to the data minimum."
+        },
+        {
+          "name": "max_value",
+          "type": "float|None",
+          "def": "None",
+          "desc": "Pin the high end of the scale; defaults to the data maximum."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A single-line Text of block-tick glyphs."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Sparkline\n\ndef App():\n    return Sparkline([3, 7, 2, 8, 5, 9, 4, 6], color=\"yellow\")\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "barchart",
+      "name": "BarChart",
+      "kind": "widget",
+      "summary": "Horizontal labeled bars scaled to the data.",
+      "sig": "BarChart(data, *, width=20, color='cyan', label_color=None, value_color='bright_black', show_values=True, max_value=None, value_format=None)",
+      "desc": "<p><code>BarChart</code> draws one horizontal bar per value, scaled to the largest so magnitudes compare at a glance. Bars use full block cells plus a fractional end-block for sub-cell precision. It is presentational (no hooks, no dependencies) and renders the same live or under <code>render_to_string</code>.</p><p><code>data</code> is a list of <code>{\"label\", \"value\"}</code> mappings (an item may carry its own <code>color</code>); a <code>(label, value)</code> tuple or a bare number is also accepted. Bars span <code>width</code> cells, scaled to the max value (or an explicit <code>max_value</code>). Labels are right-padded to a common width so the bars line up; set <code>show_values=False</code> to hide the trailing numbers, or pass <code>value_format(value) -&gt; str</code> to format them (for example as percentages).</p>",
+      "props": [
+        {
+          "name": "data",
+          "type": "list",
+          "def": null,
+          "desc": "Items: {'label','value'} dicts (optional per-item 'color'), (label, value) tuples, or bare numbers."
+        },
+        {
+          "name": "width",
+          "type": "int",
+          "def": "20",
+          "desc": "Bar length in cells for the maximum value."
+        },
+        {
+          "name": "color",
+          "type": "str|None",
+          "def": "'cyan'",
+          "desc": "Default bar color (an item's own 'color' overrides it)."
+        },
+        {
+          "name": "label_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of the labels."
+        },
+        {
+          "name": "value_color",
+          "type": "str|None",
+          "def": "'bright_black'",
+          "desc": "Color of the trailing value text."
+        },
+        {
+          "name": "show_values",
+          "type": "bool",
+          "def": "True",
+          "desc": "Append each value after its bar."
+        },
+        {
+          "name": "max_value",
+          "type": "float|None",
+          "def": "None",
+          "desc": "Pin the scale's maximum; defaults to the largest value."
+        },
+        {
+          "name": "value_format",
+          "type": "Callable|None",
+          "def": "None",
+          "desc": "Format a value to a string; defaults to a clean integer/number form."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box: one labeled bar row per item."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import BarChart\n\ndef App():\n    return BarChart([\n        {\"label\": \"api\",  \"value\": 1280, \"color\": \"cyan\"},\n        {\"label\": \"web\",  \"value\": 640,  \"color\": \"green\"},\n        {\"label\": \"jobs\", \"value\": 2010, \"color\": \"magenta\"},\n    ], width=24)\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "image",
+      "name": "Image",
+      "kind": "widget",
+      "summary": "Render an RGB pixel grid as half-block cells.",
+      "sig": "Image(pixels, *, width=None, height=None)",
+      "desc": "<p><code>Image</code> turns a 2D grid of RGB pixels into colored half-block (▀) rows. Each terminal cell stacks two image pixels — the upper pixel becomes the glyph's truecolor foreground and the lower pixel its background — so one text row shows two image rows and the picture keeps a roughly square aspect ratio. It is presentational (no hooks) and renders the same live or under <code>render_to_string</code>.</p><p>Staying true to the <em>rich only</em> dependency rule, <code>Image</code> does no file decoding: the caller brings pixels. <code>pixels</code> is a sequence of rows, each a sequence of <code>(r, g, b)</code> triples (0–255); a pixel may be <code>None</code> to leave that half blank. Decode however you like (for example with Pillow: <code>im = PILImage.open(path).convert(\"RGB\")</code>, then build rows from <code>im.getpixel((x, y))</code>). Pass <code>width</code> and/or <code>height</code> (in grid pixels) to nearest-neighbor resize before drawing; omit both for native size. An empty grid renders nothing.</p>",
+      "props": [
+        {
+          "name": "pixels",
+          "type": "list[list[tuple]]",
+          "def": null,
+          "desc": "Rows of (r, g, b) triples (0–255); a pixel may be None for a blank half."
+        },
+        {
+          "name": "width",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Resize to this many grid pixels wide (nearest-neighbor); None keeps native width."
+        },
+        {
+          "name": "height",
+          "type": "int|None",
+          "def": "None",
+          "desc": "Resize to this many grid pixels tall (nearest-neighbor); None keeps native height."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of half-block rows (two image rows per text row)."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Image\n\n# Build a grid any way you like; here, a small gradient.\ndef grid(w, h):\n    return [[(int(255 * x / (w - 1)), int(255 * y / (h - 1)), 180)\n             for x in range(w)] for y in range(h)]\n\ndef App():\n    return Image(grid(40, 24))\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "collapsible",
+      "name": "Collapsible",
+      "kind": "widget",
+      "summary": "An accordion of expand/collapse sections.",
+      "sig": "Collapsible(*, sections, accordion=False, focus=True, title_color=None, highlight_color='cyan', caret_color='bright_black', indent=2, on_toggle=None)",
+      "desc": "<p><code>Collapsible</code> draws a flat list of sections, each with a clickable title row (an open/closed caret ▾/▸) and a body that shows only while the section is open. It owns its open and highlight state and is built from <code>Box</code>, <code>Text</code> and the existing hooks — no new dependencies.</p><p>Each section is a mapping <code>{\"title\", \"body\", \"expanded\"}</code> (a <code>(title, body)</code> tuple is also accepted). <code>body</code> is a pyink-react element or a zero-argument callable returning one — a callable body is invoked only while the section is open, so an expensive body is not built until needed. <code>expanded</code> sets the INITIAL open state (default closed). Set <code>accordion=True</code> to keep at most one section open at a time.</p><p>Keys (while <code>focus</code> is True): Up/Down move the highlight (wrapping), Enter or Space toggle the highlighted section. With mouse mode enabled, a left click on a title toggles and highlights it, and hovering a title highlights it. Outside a live render it degrades to a static view (no highlight/input) honouring each section's initial <code>expanded</code>.</p>",
+      "props": [
+        {
+          "name": "sections",
+          "type": "list",
+          "def": null,
+          "desc": "{'title','body','expanded'} mappings or (title, body) tuples. body is an element or a zero-arg callable returning one (called only while open)."
+        },
+        {
+          "name": "accordion",
+          "type": "bool",
+          "def": "False",
+          "desc": "Keep at most one section open at a time."
+        },
+        {
+          "name": "focus",
+          "type": "bool",
+          "def": "True",
+          "desc": "Gate keyboard input."
+        },
+        {
+          "name": "title_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of section titles when not highlighted."
+        },
+        {
+          "name": "highlight_color",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Color of the highlighted title."
+        },
+        {
+          "name": "caret_color",
+          "type": "str|None",
+          "def": "'bright_black'",
+          "desc": "Color of the open/closed caret."
+        },
+        {
+          "name": "indent",
+          "type": "int",
+          "def": "2",
+          "desc": "Left padding applied to an open section's body."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "on_toggle(title, is_open)",
+          "type": "Callable|None",
+          "def": "None",
+          "desc": "Fires when a section opens or closes."
+        },
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of section rows (titles plus any open bodies)."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Collapsible, Text\n\nSECTIONS = [\n    {\"title\": \"Overview\", \"body\": Text(\"A short summary.\"), \"expanded\": True},\n    {\"title\": \"Logs\", \"body\": lambda: Text(\"...built lazily...\")},\n]\n\ndef App():\n    return Collapsible(sections=SECTIONS, accordion=True)\n\nink.render(App).wait_until_exit()"
+    },
+    {
+      "id": "keyhint",
+      "name": "KeyHint",
+      "kind": "widget",
+      "summary": "A compact keyboard-shortcut hint bar.",
+      "sig": "KeyHint(hints, *, key_color='black', key_background='cyan', key_bold=True, label_color=None, label_dim=True, separator='   ', separator_color='bright_black', direction='row')",
+      "desc": "<p><code>KeyHint</code> renders the shortcut help bar many TUIs pin at the bottom of the screen: a row of key caps, each followed by a dim label. It is purely presentational (no hooks), so it renders the same under <code>render</code> and <code>render_to_string</code>; wire it to a live app by re-rendering it with the hints for the current mode.</p><p>Each hint is a <code>(keys, label)</code> tuple, a <code>{\"keys\", \"label\"}</code> mapping, or a bare key string (no label). <code>keys</code> is drawn verbatim, so pass any glyphs you like (<code>\\u2191/\\u2193</code>, <code>^C</code>, <code>PgUp</code>). Caps are drawn with <code>key_color</code> on <code>key_background</code>; set <code>key_background=None</code> for a plain, un-filled cap. Labels use <code>label_color</code> and are dimmed when <code>label_dim</code>. In the default <code>row</code> layout the hints are joined by <code>separator</code>; set <code>direction=\"column\"</code> to stack one hint per line (no separator). Blank hints are skipped, and an empty list renders nothing.</p>",
+      "props": [
+        {
+          "name": "hints",
+          "type": "list",
+          "def": null,
+          "desc": "The hints. Each is a (keys, label) tuple, a {'keys','label'} dict, or a bare key string."
+        },
+        {
+          "name": "key_color",
+          "type": "str|None",
+          "def": "'black'",
+          "desc": "Text color of the key cap."
+        },
+        {
+          "name": "key_background",
+          "type": "str|None",
+          "def": "'cyan'",
+          "desc": "Cap background color; None draws a plain cap with no padding."
+        },
+        {
+          "name": "key_bold",
+          "type": "bool",
+          "def": "True",
+          "desc": "Bold the key cap text."
+        },
+        {
+          "name": "label_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of the label after each cap."
+        },
+        {
+          "name": "label_dim",
+          "type": "bool",
+          "def": "True",
+          "desc": "Dim the labels."
+        },
+        {
+          "name": "separator",
+          "type": "str",
+          "def": "'   '",
+          "desc": "Text placed between hints in row layout."
+        },
+        {
+          "name": "separator_color",
+          "type": "str|None",
+          "def": "'bright_black'",
+          "desc": "Color of the separator."
+        },
+        {
+          "name": "direction",
+          "type": "str",
+          "def": "'row'",
+          "desc": "'row' lays hints out horizontally; 'column' stacks one per line."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A row (or column) Box of styled key/label hints."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import KeyHint\n\ndef App():\n    return KeyHint([\n        (\"\\u2191/\\u2193\", \"Move\"),\n        (\"enter\", \"Select\"),\n        (\"q\", \"Quit\"),\n    ])\n\nprint(ink.render_to_string(App, styled=True))"
+    },
+    {
+      "id": "tasklist",
+      "name": "TaskList",
+      "kind": "widget",
+      "summary": "A vertical list of steps with live run status.",
+      "sig": "TaskList(*, tasks, title=None, spinner_type='dots', show_summary=False, bold_running=True)",
+      "desc": "<p><code>TaskList</code> renders a sequence of steps, one per row, each with a status marker and label — the npm/CI-runner progress view (a step resolving, downloading, building, and so on). It is a <b>controlled</b> widget: the caller owns the task data and re-renders as each step changes status, so the widget adds no task-running logic and stays a pure part of the layout. Ink leaves this pattern to community packages; here it is built from <code>Box</code>, <code>Text</code>, and the existing <code>Spinner</code>.</p><p>Each task is a mapping with a <code>label</code> and a <code>status</code> (<code>pending</code> ○, <code>running</code>, <code>success</code> ✔, <code>error</code> ✖, <code>skipped</code> ⊘), an optional dim <code>note</code> shown after the label, and an optional nested <code>tasks</code> list drawn indented beneath it. A <b>running</b> step shows a live animated <code>Spinner</code> under <code>render</code>; under <code>render_to_string</code> (no live fiber) it degrades to a static marker. Pass <code>show_summary=True</code> for a trailing count line (<code>N done · M failed · …</code>).</p>",
+      "props": [
+        {
+          "name": "tasks",
+          "type": "Iterable[Mapping]",
+          "def": null,
+          "desc": "The steps. Each mapping: label (str), status (pending/running/success/error/skipped), optional note (str), optional nested tasks (list)."
+        },
+        {
+          "name": "title",
+          "type": "Any|None",
+          "def": "None",
+          "desc": "Optional bold header row above the tasks."
+        },
+        {
+          "name": "spinner_type",
+          "type": "str",
+          "def": "'dots'",
+          "desc": "Spinner frame set used for running tasks under live render."
+        },
+        {
+          "name": "show_summary",
+          "type": "bool",
+          "def": "False",
+          "desc": "Append a trailing line counting tasks by status."
+        },
+        {
+          "name": "bold_running",
+          "type": "bool",
+          "def": "True",
+          "desc": "Bold the label of the currently running task."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box of task rows."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import TaskList\n\ndef App():\n    return TaskList(\n        title=\"Installing\",\n        show_summary=True,\n        tasks=[\n            {\"label\": \"Resolve\", \"status\": \"success\"},\n            {\"label\": \"Download\", \"status\": \"running\", \"note\": \"3 of 8\"},\n            {\"label\": \"Build\", \"status\": \"pending\"},\n            {\"label\": \"Lint\", \"status\": \"skipped\"},\n        ],\n    )\n\nink.render(App)"
+    },
+    {
+      "id": "form",
+      "name": "Form",
+      "kind": "widget",
+      "summary": "A one-field-at-a-time prompt wizard.",
+      "sig": "Form(*, fields, on_submit=None, on_change=None, answered_color='green', label_color='cyan', error_color='red', indicator='›')",
+      "desc": "<p><code>Form</code> composes the existing input widgets into a sequential wizard: it shows one field at a time, collects the answer, and advances. Answered fields collapse to a dim <code>✔ label: value</code> summary, the active field shows a live input, and later fields show a dim label. When the last field is accepted it fires <code>on_submit(answers)</code> once, with a <code>{name: value}</code> dict. This is a beyond-Ink convenience built from <code>TextInput</code>, <code>PasswordInput</code>, <code>Select</code> and <code>ConfirmInput</code>.</p><p>Each field is a mapping with a <code>name</code>, a <code>type</code> (<code>text</code>, <code>password</code>, <code>select</code>, or <code>confirm</code>), and a <code>label</code>, plus type extras: <code>placeholder</code>/<code>validate(value)-&gt;str|None</code> for text, <code>items</code> for select, <code>default</code> for confirm. A <code>validate</code> callback that returns a message blocks advancement and shows the error inline. Every field's input widget stays mounted at a fixed position with focus gated on the active step, so only the active field consumes keystrokes.</p>",
+      "props": [
+        {
+          "name": "fields",
+          "type": "list[Mapping]",
+          "def": null,
+          "desc": "Ordered field mappings. Each: name (str), type (text/password/select/confirm), label (str), plus type extras (placeholder, validate, items, mask, default)."
+        },
+        {
+          "name": "on_submit",
+          "type": "Callable[[dict],None]|None",
+          "def": "None",
+          "desc": "Fires once with the {name: value} answers dict when the final field is accepted."
+        },
+        {
+          "name": "on_change",
+          "type": "Callable[[str,Any],None]|None",
+          "def": "None",
+          "desc": "Fires with (name, value) each time a field is answered."
+        },
+        {
+          "name": "answered_color",
+          "type": "str",
+          "def": "'green'",
+          "desc": "Color of the ✔ summary rows for answered fields."
+        },
+        {
+          "name": "label_color",
+          "type": "str|None",
+          "def": "'cyan'",
+          "desc": "Color of the active field's prompt and label."
+        },
+        {
+          "name": "error_color",
+          "type": "str",
+          "def": "'red'",
+          "desc": "Color of a validation error message."
+        },
+        {
+          "name": "indicator",
+          "type": "str",
+          "def": "'›'",
+          "desc": "Marker drawn before the active field."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box: one row per field, rendered as answered / active / pending."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Form\n\ndef App():\n    return Form(\n        fields=[\n            {\"name\": \"name\", \"type\": \"text\", \"label\": \"Project\",\n             \"placeholder\": \"my-app\"},\n            {\"name\": \"license\", \"type\": \"select\", \"label\": \"License\",\n             \"items\": [\"MIT\", \"Apache-2.0\", \"GPL-3.0\"]},\n            {\"name\": \"private\", \"type\": \"confirm\", \"label\": \"Private?\",\n             \"default\": False},\n        ],\n        on_submit=lambda answers: print(answers),\n    )\n\nink.render(App)"
+    },
+    {
+      "id": "tree",
+      "name": "Tree",
+      "kind": "widget",
+      "summary": "A navigable, collapsible hierarchy view.",
+      "sig": "Tree(*, nodes, on_select=None, on_highlight=None, on_toggle=None, focus=True, indicator='❱', highlight_color='cyan', guide_color=None, label_component=None)",
+      "desc": "<p><code>Tree</code> fills a gap Ink leaves to the caller: rendering a hierarchy (a file tree, a JSON outline, a nested menu). It draws an indented tree of nodes with expand/collapse markers (<code>▾</code> open, <code>▸</code> closed), tracks a highlighted row, and navigates with the arrow keys — all built from <code>Box</code>, <code>Text</code> and the core hooks, no new dependencies. The widget owns its expand/collapse and highlight state.</p><p>A node is a mapping with a <code>label</code> (what is drawn), an optional <code>value</code> (what callbacks receive; defaults to the label), an optional <code>children</code> list (a node with non-empty children is a branch), and an optional initial <code>expanded</code> flag (default open). Plain strings are accepted and treated as leaves.</p><p>While <code>focus</code> is True: Up/Down move the highlight (wrapping over the visible rows), Right expands a collapsed branch or steps onto its first child, Left collapses an open branch or steps to the parent, Enter toggles a branch and fires <code>on_select(value)</code>. With mouse mode enabled (<code>pyink_react.enable_mouse()</code>) a left click on a row highlights it and runs its Enter action — clicking a branch toggles it, clicking a leaf selects it; hovering highlights. Outside a live render (<code>render_to_string</code>) the tree draws statically with no highlight, honouring each branch's initial <code>expanded</code> state.</p>",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "list[Mapping|str]",
+          "def": null,
+          "desc": "The tree. Each node: label (str), optional value (Any), optional children (list), optional expanded (bool, initial open state). Strings are leaves."
+        },
+        {
+          "name": "on_select",
+          "type": "Callable[[Any],None]|None",
+          "def": "None",
+          "desc": "Fires with the node's value on Enter (also when a branch is toggled)."
+        },
+        {
+          "name": "on_highlight",
+          "type": "Callable[[Any],None]|None",
+          "def": "None",
+          "desc": "Fires with the node's value when the highlighted row changes."
+        },
+        {
+          "name": "on_toggle",
+          "type": "Callable[[Any,bool],None]|None",
+          "def": "None",
+          "desc": "Fires with (value, is_open) when a branch expands or collapses."
+        },
+        {
+          "name": "focus",
+          "type": "bool",
+          "def": "True",
+          "desc": "Gate keyboard input. When False the tree is inert."
+        },
+        {
+          "name": "indicator",
+          "type": "str",
+          "def": "'❱'",
+          "desc": "Marker drawn before the highlighted row."
+        },
+        {
+          "name": "highlight_color",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Color (and bold) of the highlighted row."
+        },
+        {
+          "name": "guide_color",
+          "type": "str|None",
+          "def": "None",
+          "desc": "Color of the indentation guide; dim when None."
+        },
+        {
+          "name": "label_component",
+          "type": "Callable[[dict,bool],Any]|None",
+          "def": "None",
+          "desc": "Render a row's label yourself. Receives the flattened row dict and whether it is highlighted."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "A column Box: one row per currently-visible node."
+        }
+      ],
+      "example": "import pyink_react as ink\nfrom pyink_react import Tree\n\ndef App():\n    return Tree(\n        nodes=[\n            {\"label\": \"src\", \"children\": [\n                {\"label\": \"app.py\"},\n                {\"label\": \"widgets\", \"expanded\": False,\n                 \"children\": [\"tree.py\", \"form.py\"]},\n            ]},\n            {\"label\": \"README.md\"},\n        ],\n        on_select=lambda value: print(value),\n    )\n\nink.render(App)"
+    },
+    {
       "name": "Button",
       "kind": "widget",
       "summary": "Focusable, clickable button with state colors.",
@@ -2077,7 +3045,7 @@ window.PYINK_DOCS = {
           "desc": "Fired when a tab is clicked."
         }
       ],
-      "example": "import pyink_react as ink\n\nTABS = [\n    {'label': 'Home', 'content': ink.Text('welcome')},\n    {'label': 'About', 'content': ink.Text('v0.0.1')},\n]\n\ndef App():\n    return ink.Tabs(items=TABS, on_change=lambda it: None)\n\nink.render(App)"
+      "example": "import pyink_react as ink\n\nTABS = [\n    {'label': 'Home', 'content': ink.Text('welcome')},\n    {'label': 'About', 'content': ink.Text('v0.0.2')},\n]\n\ndef App():\n    return ink.Tabs(items=TABS, on_change=lambda it: None)\n\nink.render(App)"
     },
     {
       "id": "use_toast",
@@ -2389,12 +3357,144 @@ window.PYINK_DOCS = {
       "desc": "<p><code>get_screen_size()</code> returns the live terminal size as a <code>Size(width, height)</code> namedtuple (columns x rows). It reads the size fresh, so a component that calls it reacts to a window resize.</p><p><code>get_screen_size(element)</code> returns the laid-out <code>Size(width, height)</code> of a tagged element (its full outer box, including border). Tag the element first with a stable zone id via <code>Box(...).with_props(_zone_id='my-box')</code>, then pass either that id string or the element object. Returns <code>None</code> before the first paint, or when the element has no zone id / is not found. The element form measures on demand, so no <code>use_box_metrics</code> hook is required.</p><p>The no-argument form also works outside a running render (a plain script), returning the terminal size directly.</p>",
       "propsTitle": "Arguments",
       "props": [
-        { "name": "element", "type": "Element|str|None", "def": "None", "desc": "Omit for the terminal size; pass a tagged element or its <code>_zone_id</code> to measure that element." }
+        {
+          "name": "element",
+          "type": "Element|str|None",
+          "def": "None",
+          "desc": "Omit for the terminal size; pass a tagged element or its <code>_zone_id</code> to measure that element."
+        }
       ],
       "outputs": [
-        { "name": "return", "type": "Size|None", "def": null, "desc": "<code>Size(width, height)</code> in cells. <code>None</code> only in the element form when nothing with that id is drawn yet." }
+        {
+          "name": "return",
+          "type": "Size|None",
+          "def": null,
+          "desc": "<code>Size(width, height)</code> in cells. <code>None</code> only in the element form when nothing with that id is drawn yet."
+        }
       ],
       "example": "import pyink_react as ink\nfrom pyink_react import get_screen_size\n\ndef App():\n    cols, rows = ink.use_terminal_size()  # re-renders on resize\n    screen = get_screen_size()            # Size(cols, rows)\n    panel = get_screen_size('panel')      # Size of the tagged box, or None\n    label = f'{panel.width}x{panel.height}' if panel else '...'\n    return ink.Box(\n        ink.Box(ink.Text('measured'), border_style='round')\n           .with_props(_zone_id='panel'),\n        ink.Text(f'screen {screen.width}x{screen.height}  panel {label}'),\n        flex_direction='column',\n    )\n\nink.render(App)"
+    },
+    {
+      "id": "use_theme",
+      "name": "use_theme",
+      "kind": "hook",
+      "summary": "Read the active Theme inside a component.",
+      "sig": "use_theme() -> Theme",
+      "desc": "<p><code>use_theme()</code> returns the <code>Theme</code> in effect right now: whatever was passed to <code>render(App, theme=...)</code> for the running app, or the global fallback (<code>ink.DEFAULT</code>, unless changed with <code>ink.set_theme(...)</code>) when no theme was given.</p><p>Unlike most hooks it is also safe to call outside a live render, so themed widgets keep working under <code>render_to_string</code>.</p><p>Built-in widgets (Button, Tabs, Collapsible, Dialog, Badge, Alert, StatusMessage, Toast and Spinner) already resolve their colors from the active theme; use this hook to colour your own components the same way.</p>",
+      "props": [],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Theme",
+          "def": null,
+          "desc": "The active theme (its <code>primary/success/warning/danger/info/muted</code> colors and <code>border_style</code>)."
+        }
+      ],
+      "example": "import pyink_react as ink\n\ndef Banner():\n    theme = ink.use_theme()\n    return ink.Text('Hello', color=theme.primary, bold=True)\n\nink.render(Banner, theme=ink.HIGH_CONTRAST)"
+    },
+    {
+      "id": "theme",
+      "name": "Theme",
+      "kind": "concept",
+      "summary": "A small global palette that re-skins every themed widget at once.",
+      "sig": "Theme(name='default', primary='cyan', success='green', warning='yellow', danger='red', info='magenta', muted='bright_black', border_style='round')",
+      "desc": "<p>A <code>Theme</code> is an immutable set of <b>semantic</b> colors plus a default <code>border_style</code>. Built-in widgets resolve their colors from the active theme at render time, so one setting re-skins the whole app without touching any widget. Button, Tabs, Collapsible and Dialog follow the theme's <code>primary</code>/<code>muted</code> accents; the status-variant widgets (Badge, Alert, StatusMessage, Toast) map their <code>variant=</code> (<code>info</code>/<code>success</code>/<code>warning</code>/<code>error</code>) onto the theme's semantic roles; and Spinner defaults to the theme's <code>primary</code> color.</p><p>Apply a theme globally by passing it to <code>render</code>: <code>ink.render(App, theme=ink.MONO)</code>. Read it inside a component with <code>ink.use_theme()</code>. Three themes ship built in: <code>ink.DEFAULT</code> (the original colors), <code>ink.MONO</code> (grayscale) and <code>ink.HIGH_CONTRAST</code> (bold, saturated with a double border).</p><p>Make your own by copying one with overrides: <code>ink.DEFAULT.with_(primary='blue', border_style='double')</code>. Themes are fully backward compatible — any color you pass explicitly on a widget still wins over the theme. <code>ink.set_theme(t)</code> sets a process-wide fallback used when no <code>theme=</code> is given (handy for <code>render_to_string</code> or live theme switching).</p>",
+      "props": [
+        {
+          "name": "name",
+          "type": "str",
+          "def": "'default'",
+          "desc": "Label for the theme (shown by tooling; not rendered)."
+        },
+        {
+          "name": "primary",
+          "type": "str",
+          "def": "'cyan'",
+          "desc": "Focus rings, highlights, active tabs, dialog accents."
+        },
+        {
+          "name": "success",
+          "type": "str",
+          "def": "'green'",
+          "desc": "Confirmed/pressed states, success badges."
+        },
+        {
+          "name": "warning",
+          "type": "str",
+          "def": "'yellow'",
+          "desc": "Hover states and warnings."
+        },
+        {
+          "name": "danger",
+          "type": "str",
+          "def": "'red'",
+          "desc": "Errors and destructive actions."
+        },
+        {
+          "name": "info",
+          "type": "str",
+          "def": "'magenta'",
+          "desc": "Informational accents."
+        },
+        {
+          "name": "muted",
+          "type": "str",
+          "def": "'bright_black'",
+          "desc": "Dim text, inactive tab labels, carets, separators."
+        },
+        {
+          "name": "border_style",
+          "type": "str",
+          "def": "'round'",
+          "desc": "Default box border for themed widgets."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "with_",
+          "type": "Theme",
+          "def": null,
+          "desc": "<code>theme.with_(**overrides)</code> returns a copy with some fields replaced."
+        }
+      ],
+      "example": "import pyink_react as ink\n\n# Built-ins:\nink.render(App, theme=ink.MONO)\n\n# Custom theme by copy:\nMY = ink.DEFAULT.with_(primary='blue', border_style='double')\nink.render(App, theme=MY)\n\n# Process-wide fallback (no theme= needed):\nink.set_theme(ink.HIGH_CONTRAST)"
+    },
+    {
+      "id": "error_boundary",
+      "name": "ErrorBoundary",
+      "kind": "component",
+      "summary": "Render children, but show a fallback if they raise during render.",
+      "sig": "ErrorBoundary(*children, fallback=None, on_error=None) -> Element",
+      "desc": "<p><code>ErrorBoundary</code> wraps a subtree and catches any exception raised while <b>rendering</b> it, showing <code>fallback</code> instead of letting the whole app crash. Siblings outside the boundary keep rendering, so a bug in one component does not take down the rest of your UI.</p><p><code>fallback</code> may be an element or component, a plain string, or a callable <code>fallback(error)</code> that returns what to render; if omitted, a default one-line red error message is shown. <code>on_error(error)</code> is called once on each failing render (useful for logging) and runs <i>during</i> that render, so keep it a pure side effect and do not call a state setter from it.</p><p>The boundary re-evaluates every render: once a later render no longer raises (e.g. after you fix the underlying state), it recovers automatically and shows the real children again. It catches render-time errors only; exceptions thrown later from event handlers, effects or timers are not caught here.</p>",
+      "props": [
+        {
+          "name": "*children",
+          "type": "Child",
+          "def": null,
+          "desc": "The protected subtree (components/elements) to render."
+        },
+        {
+          "name": "fallback",
+          "type": "Element | Callable | str | None",
+          "def": "None",
+          "desc": "What to show on error: an element/component, a string, or <code>fallback(error)</code>. Defaults to a red error line."
+        },
+        {
+          "name": "on_error",
+          "type": "Callable[[BaseException], None] | None",
+          "def": "None",
+          "desc": "Called once per failing render with the exception. Runs during render; must not raise or set state."
+        }
+      ],
+      "outputs": [
+        {
+          "name": "return",
+          "type": "Element",
+          "def": null,
+          "desc": "An element that renders the children, or the fallback on error."
+        }
+      ],
+      "example": "import pyink_react as ink\n\ndef Risky():\n    raise RuntimeError('boom')\n\ndef App():\n    return ink.Box(\n        ink.Text('header'),\n        ink.ErrorBoundary(Risky, fallback=lambda e: ink.Text(f'caught: {e}', color='red')),\n        ink.Text('footer'),\n        flex_direction='column',\n    )\n\nink.render(App).wait_until_exit()"
     }
   ]
 };

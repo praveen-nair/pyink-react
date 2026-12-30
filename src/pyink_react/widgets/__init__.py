@@ -19,9 +19,19 @@ from .confirm_input import ConfirmInput
 from .dialog import DialogHandle, use_dialog
 from .divider import Divider
 from .filtered_select import FilteredSelect
+from .form import Form
+from .key_hint import KeyHint
+from .code_diff import CodeDiff
+from .chart import BarChart, Sparkline
+from .image import Image
+from .collapsible import Collapsible
+from .grid import Grid
+from .code_block import CodeBlock
 from .gradient import Gradient
+from .grouped_select import GroupedSelect
 from .line import Line
 from .link import Link
+from .markdown import Markdown
 from .multi_select import MultiSelect
 from .password_input import PasswordInput
 from .progress_bar import ProgressBar
@@ -31,9 +41,11 @@ from .spinner import Spinner
 from .status_message import StatusMessage
 from .table import Table
 from .tabs import Tabs
+from .task_list import TaskList
 from .text_area import TextArea
 from .text_input import TextInput
 from .toast import ToastHandle, use_toast
+from .tree import Tree
 from .use_clickable import use_clickable
 
 __all__ = [
@@ -42,6 +54,8 @@ __all__ = [
     "PasswordInput",
     "Select",
     "FilteredSelect",
+    "GroupedSelect",
+    "Form",
     "MultiSelect",
     "ConfirmInput",
     "Link",
@@ -59,6 +73,17 @@ __all__ = [
     "Line",
     "BigText",
     "Gradient",
+    "Markdown",
+    "CodeBlock",
+    "CodeDiff",
+    "Sparkline",
+    "BarChart",
+    "Image",
+    "Collapsible",
+    "Grid",
+    "KeyHint",
+    "TaskList",
+    "Tree",
     "use_clickable",
     "use_toast",
     "ToastHandle",

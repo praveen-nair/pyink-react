@@ -24,6 +24,7 @@ ESC = "\x1b["
 
 # ANSI control sequences used by the painters.
 _CURSOR_UP = ESC + "{n}A"       # move up n lines
+_CURSOR_TO = ESC + "{row};{col}H"   # move cursor to absolute (row, col), 1-based
 _CLEAR_TO_END = ESC + "J"        # clear from cursor to end of screen
 _CLEAR_LINE_END = ESC + "K"      # clear from cursor to end of line
 _CLEAR_SCREEN = ESC + "2J"       # clear entire screen
@@ -122,6 +123,9 @@ class InlinePainter:
         # Used to translate absolute Windows mouse coordinates into the
         # frame-relative space that zone geometry uses. 0 on non-Windows.
         self.frame_origin_y = 0
+        # True once frame_origin_y was read from a real Windows console cursor.
+        # Until then the absolute-reposition repaint path has no valid origin.
+        self._have_origin = False
         # Set by on_resize(): the next paint clears the whole screen instead of
         # rewinding, because a console resize reflows prior lines and makes the
         # cursor-up rewind count wrong (frame would draw over wrapped remnants).
@@ -188,35 +192,109 @@ class InlinePainter:
         if len(lines) > rows:
             lines = lines[-rows:]
 
+        is_windows = sys.platform == "win32"
+
         if self._resized and self.stream.isatty():
             # Reflow recovery: clear the whole screen and start from home
             # instead of rewinding by a now-wrong line count.
             self.stream.write(_CURSOR_HOME + _CLEAR_SCREEN)
             self._resized = False
+        elif (
+            is_windows
+            and self.stream.isatty()
+            and self._last_line_count > 0
+            and self._have_origin
+        ):
+            # Scroll-PROOF repaint (Windows): move to the frame's absolute top row
+            # (captured after the previous write, so it already reflects any
+            # scroll that write caused) and clear downward. Absolute addressing
+            # avoids the relative cursor-up miscount when the buffer has scrolled.
+            top = self.frame_origin_y
+            self.stream.write(_CURSOR_TO.format(row=top + 1, col=1))
+            self.stream.write(_CLEAR_TO_END)
+        elif self._last_line_count == 0 and self.stream.isatty():
+            # FIRST paint: pre-scroll the buffer, then draw at an ABSOLUTE row.
+            #
+            # The real-console paint log proved the failure mode: when the app
+            # launches with the cursor on the BOTTOM row of the console buffer
+            # (the usual case — the shell prompt sits at the bottom), writing the
+            # N-line frame directly makes conhost scroll the buffer once per line
+            # DURING the write. That mid-write scrolling is what duplicates the
+            # top border across several rows (the "stacked box tops" at launch).
+            #
+            # The fix is to force the scroll to happen ONCE, up front, BEFORE any
+            # frame content is drawn: emit N newlines so conhost scrolls the whole
+            # N rows in one go and the cursor ends on a stable bottom row. Then
+            # read the real absolute cursor row, compute the frame's top row, jump
+            # there with an ABSOLUTE cursor move (ESC[{row};1H — NOT a relative
+            # cursor-up, which miscounts whenever conhost scrolled fewer rows than
+            # requested), and draw into the space just reserved. No row is written
+            # while the buffer is still scrolling, so no border is duplicated.
+            if is_windows:
+                self.stream.write("\n" * len(lines))
+                self.stream.flush()
+                row = self._read_console_cursor_row()
+                if row is not None:
+                    # Cursor now sits one row BELOW the reserved block (we wrote N
+                    # newlines). The block's top is row - N; draw the frame there.
+                    top = max(0, row - len(lines))
+                    self.frame_origin_y = top
+                    self._have_origin = True
+                    self.stream.write(_CURSOR_TO.format(row=top + 1, col=1))
+                else:
+                    # No readable console cursor: fall back to a relative rewind
+                    # of the just-written newlines so the frame still lands in the
+                    # reserved space.
+                    self.stream.write(_CURSOR_UP.format(n=len(lines)))
+                    self.stream.write("\r")
         else:
+            # Non-Windows (or no absolute origin yet): relative rewind. POSIX
+            # terminals do not reflow prior inline lines the way conhost scrolls
+            # the buffer, so the cursor-up rewind is reliable there.
             self._rewind()
         self.stream.write("\n".join(lines))
         self.stream.flush()
         self._last_line_count = len(lines)
-        # Record the frame's absolute top row for mouse hit-testing. Read the
-        # cursor AFTER writing (and after any buffer scroll it triggered): the
-        # cursor now sits on the frame's LAST line (frames carry no trailing
-        # newline), so the top row is cursor_row - (line_count - 1). Reading
-        # before the write is unreliable because writing near the buffer bottom
-        # scrolls the whole frame upward, invalidating a pre-write origin.
-        cursor_row = self._console_cursor_row()
-        self.frame_origin_y = max(0, cursor_row - (len(lines) - 1))
+        # Record the frame's absolute top row for mouse hit-testing AND for the
+        # next paint's absolute reposition. Read the cursor AFTER writing (and
+        # after any buffer scroll it triggered): the cursor now sits on the
+        # frame's LAST line (frames carry no trailing newline), so the top row is
+        # cursor_row - (line_count - 1). Reading before the write is unreliable
+        # because writing near the buffer bottom scrolls the whole frame upward,
+        # invalidating a pre-write origin.
+        if is_windows and self.stream.isatty():
+            row = self._read_console_cursor_row()
+            if row is not None:
+                self.frame_origin_y = max(0, row - (len(lines) - 1))
+                self._have_origin = True
+            # If the read failed (redirected stdout / FakeTTY), leave
+            # _have_origin False so the next paint uses the relative rewind
+            # instead of addressing a bogus absolute row.
+        else:
+            self.frame_origin_y = max(0, self._console_cursor_row() - (len(lines) - 1))
 
     @staticmethod
     def _console_cursor_row() -> int:
-        """Absolute 0-based buffer row of the console cursor, or 0 if unknown.
+        """Absolute 0-based buffer row of the console cursor, or 0 if unknown."""
+        row = InlinePainter._read_console_cursor_row()
+        return row if row is not None else 0
+
+    @staticmethod
+    def _read_console_cursor_row() -> "int | None":
+        """Absolute 0-based buffer row of the console cursor, or None if it could
+        not be read (non-Windows, redirected stdout, or no real console).
+
+        Returning None (rather than 0) lets callers distinguish a genuine row 0
+        from a failed read — the absolute-reposition repaint path must NOT engage
+        unless a real console cursor was actually read, or it would address row 1
+        of a FakeTTY/redirected stream.
 
         MOUSE_EVENT_RECORD.dwMousePosition and the cursor Y are both in
         screen-buffer cell coordinates (buffer-absolute, NOT window-relative),
         so they share one coordinate space; return the cursor row as-is.
         """
         if sys.platform != "win32":
-            return 0
+            return None
         try:
             import ctypes
             from ctypes import wintypes
@@ -244,10 +322,10 @@ class InlinePainter:
             handle = k.GetStdHandle(STD_OUTPUT_HANDLE)
             csbi = _CSBI()
             if not k.GetConsoleScreenBufferInfo(handle, ctypes.byref(csbi)):
-                return 0
+                return None
             return int(csbi.dwCursorPosition.Y)
         except Exception:
-            return 0
+            return None
 
     def write_above(self, text: str) -> None:
         """Write ``text`` permanently ABOVE the live region (the Static pattern).

@@ -1,13 +1,22 @@
 """pyink-react: React for interactive command-line apps, in Python.
 
-A port of Ink (https://github.com/vadimdemedes/ink). Same component model,
-hooks and Flexbox-style layout, mapped to Python with snake_case names,
-keyword arguments and positional children in place of JSX.
+It starts as a port of Ink (https://github.com/vadimdemedes/ink), with the
+same component model, hooks and Flexbox-style layout, mapped to Python with
+snake_case names, keyword arguments and positional children in place of JSX,
+and already adds more widgets than Ink ships and takes it beyond Ink.
 """
 
 from __future__ import annotations
 
-from .components import Box, Newline, Spacer, Static, Text, Transform
+from .components import (
+    Box,
+    ErrorBoundary,
+    Newline,
+    Spacer,
+    Static,
+    Text,
+    Transform,
+)
 from .hooks import (
     use_app,
     use_box_metrics,
@@ -22,6 +31,7 @@ from .hooks import (
     use_stdin,
     use_stdout,
     use_terminal_size,
+    use_theme,
     use_zone,
 )
 from .key import Key
@@ -40,6 +50,15 @@ from .mouse import (
 from .render import render
 from .render_to_string import render_to_string
 from .screen import enable_mouse, set_alternate_screen
+from .theme import (
+    DEFAULT,
+    HIGH_CONTRAST,
+    MONO,
+    Theme,
+    current_theme,
+    get_theme,
+    set_theme,
+)
 from .timers import clear_interval, clear_timeout, set_interval, set_timeout
 from .widgets import (
     Alert,
@@ -50,9 +69,20 @@ from .widgets import (
     ConfirmInput,
     Divider,
     FilteredSelect,
+    Form,
     Gradient,
+    GroupedSelect,
     Line,
     Link,
+    CodeBlock,
+    CodeDiff,
+    BarChart,
+    Sparkline,
+    Image,
+    Collapsible,
+    Grid,
+    KeyHint,
+    Markdown,
     MultiSelect,
     PasswordInput,
     ProgressBar,
@@ -62,14 +92,21 @@ from .widgets import (
     StatusMessage,
     Table,
     Tabs,
+    TaskList,
     TextArea,
     TextInput,
+    Tree,
     use_command_palette,
     use_dialog,
     use_toast,
 )
 
-__version__ = "0.0.1"
+from importlib.metadata import PackageNotFoundError, version as _version
+
+try:
+    __version__ = _version("pyink-react")
+except PackageNotFoundError:  # running from source, not installed
+    __version__ = "0.0.0+unknown"
 
 __all__ = [
     # components
@@ -79,6 +116,7 @@ __all__ = [
     "Transform",
     "Newline",
     "Spacer",
+    "ErrorBoundary",
     # key model
     "Key",
     # mouse model
@@ -110,18 +148,29 @@ __all__ = [
     "use_focus",
     "use_focus_manager",
     "use_overlay",
+    "use_theme",
     # entry points
     "render",
     "render_to_string",
     # screen
     "set_alternate_screen",
     "enable_mouse",
+    # theme
+    "Theme",
+    "DEFAULT",
+    "MONO",
+    "HIGH_CONTRAST",
+    "set_theme",
+    "get_theme",
+    "current_theme",
     # widgets
     "TextInput",
     "TextArea",
     "PasswordInput",
     "Select",
     "FilteredSelect",
+    "GroupedSelect",
+    "Form",
     "MultiSelect",
     "ConfirmInput",
     "Link",
@@ -139,6 +188,17 @@ __all__ = [
     "Line",
     "BigText",
     "Gradient",
+    "Markdown",
+    "CodeBlock",
+    "CodeDiff",
+    "Sparkline",
+    "BarChart",
+    "Image",
+    "Collapsible",
+    "Grid",
+    "KeyHint",
+    "TaskList",
+    "Tree",
     "use_toast",
     "use_dialog",
     "use_command_palette",

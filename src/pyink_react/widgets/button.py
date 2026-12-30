@@ -26,7 +26,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ..components import Box, Text
-from ..hooks import use_effect, use_focus, use_input, use_state
+from ..hooks import use_effect, use_focus, use_input, use_state, use_theme
 from .use_clickable import use_clickable
 
 _counter = {"n": 0}
@@ -40,11 +40,11 @@ def Button(
     auto_focus: bool = False,
     focus: bool | None = None,
     color: str | None = None,
-    focus_color: str = "cyan",
-    hover_color: str = "yellow",
-    pressed_color: str = "green",
+    focus_color: str | None = None,
+    hover_color: str | None = None,
+    pressed_color: str | None = None,
     disabled: bool = False,
-    border_style: str = "round",
+    border_style: str | None = None,
 ):
     """A focusable, clickable button.
 
@@ -53,7 +53,20 @@ def Button(
     focused state when given (otherwise the shared focus manager decides via
     Tab). ``hover_color`` is used while the pointer is over the button (mouse
     mode only). ``disabled`` greys it out and ignores activation.
+
+    Colors default to the active theme (``focus_color`` -> primary,
+    ``hover_color`` -> warning, ``pressed_color`` -> success, ``border_style``
+    -> theme border). Pass any explicitly to override the theme.
     """
+    theme = use_theme()
+    if focus_color is None:
+        focus_color = theme.primary
+    if hover_color is None:
+        hover_color = theme.warning
+    if pressed_color is None:
+        pressed_color = theme.success
+    if border_style is None:
+        border_style = theme.border_style
     # Stable identity for focus + hit-testing. Prefer an explicit id; else a
     # per-render-stable auto id anchored to the focus slot.
     focus_state = use_focus(auto_focus=auto_focus, id=id)

@@ -165,9 +165,13 @@ class DialogHandle:
         *,
         title: str | None = None,
         ok_label: str = "OK",
-        color: str = "cyan",
+        color: str | None = None,
         on_result: Callable[[Any], None] | None = None,
     ) -> str:
+        if color is None:
+            from ..theme import current_theme
+
+            color = current_theme().primary
         return self._open(
             message=message,
             buttons=[{"label": ok_label, "value": True, "default": True, "cancel": True}],
@@ -184,9 +188,13 @@ class DialogHandle:
         title: str | None = None,
         ok_label: str = "OK",
         cancel_label: str = "Cancel",
-        color: str = "cyan",
+        color: str | None = None,
         default: bool = True,
     ) -> str:
+        if color is None:
+            from ..theme import current_theme
+
+            color = current_theme().primary
         return self._open(
             message=message,
             buttons=[

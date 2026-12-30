@@ -24,12 +24,13 @@ from ..hooks import use_overlay
 from ..reconciler import current_fiber
 from ..timers import clear_timeout, set_timeout
 
-# variant -> (border/text color, icon)
-_VARIANTS: dict[str, tuple[str, str]] = {
-    "info": ("cyan", "ℹ"),
-    "success": ("green", "✔"),
-    "warning": ("yellow", "⚠"),
-    "error": ("red", "✖"),
+# variant -> icon. The color is resolved from the active theme at render time
+# (see pyink_react.theme.variant_color); the icon is fixed per variant.
+_VARIANT_ICONS: dict[str, str] = {
+    "info": "ℹ",
+    "success": "✔",
+    "warning": "⚠",
+    "error": "✖",
 }
 
 _POSITIONS = {
@@ -43,7 +44,10 @@ _POSITIONS = {
 
 
 def _toast_box(message: str, variant: str, title: str | None) -> Any:
-    color, icon = _VARIANTS.get(variant, _VARIANTS["info"])
+    from ..theme import variant_color
+
+    color = variant_color(variant)
+    icon = _VARIANT_ICONS.get(variant, _VARIANT_ICONS["info"])
     head = f"{icon} {title}" if title else icon
     lines = [Text(f"{head}  ", color=color, bold=True)]
     for ln in str(message).split("\n"):

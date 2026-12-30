@@ -116,15 +116,22 @@ def _layout_text(el: Element, available_width: int | None) -> Surface:
         raw = "".join(s.text for s in segments)
         wrap_mode = el.props.get("wrap", "wrap")
         lines = wrap_text(raw, available_width, wrap_mode)
-        width = max((len(line) for line in lines), default=0)
+        # Measure by VISIBLE width: a line may carry pre-styled ANSI (e.g. a
+        # syntax-highlighted code row passed through verbatim), and the escape
+        # bytes must not count as columns. For plain text visible_width == len,
+        # so this is byte-identical to the old behaviour for the common case.
+        width = max((visible_width(line) for line in lines), default=0)
         base_props = segments[0].props if segments else el.props
-        styled = [style_segment(line.ljust(width), base_props) for line in lines]
+        styled = [
+            style_segment(_pad_line(line, visible_width(line), width, "flex-start"), base_props)
+            for line in lines
+        ]
         return Surface(styled, width, len(styled))
 
     # Multiple styles on a single line: style each segment independently, then
     # pad the whole line to its visible width so the parent layout aligns it.
     plain = "".join(s.text for s in segments)
-    width = len(plain)
+    width = visible_width(plain)
     styled_line = "".join(style_segment(s.text, s.props) for s in segments)
     return Surface([styled_line], width, 1)
 
@@ -515,6 +522,14 @@ def layout(el: Element, available_width: int | None = None) -> Surface:
         lines = [fn(line, i) for i, line in enumerate(base.lines)]
         width = max((len(ln) for ln in lines), default=0)
         return Surface(lines, width, len(lines))
+    if el.kind == "errorboundary":
+        # A boundary is normally resolved away by the reconciler (into its
+        # children or its fallback). If a raw one reaches layout (e.g. the
+        # shallow render_to_string path), treat it as a transparent column box.
+        return _layout_box(
+            Element("box", {"flex_direction": "column"}, el.children),
+            available_width,
+        )
     raise ValueError(f"Unknown element kind: {el.kind!r}")
 
 

@@ -1,10 +1,9 @@
 # pyink-react
 
-React for interactive command-line apps, in Python. A port of [Ink](https://github.com/vadimdemedes/ink).
+React for interactive command-line apps, in Python. It starts as a port of [Ink](https://github.com/vadimdemedes/ink), with the same component model, hooks, and Flexbox-style layout, and already adds more widgets than Ink ships and takes it beyond Ink.
 
-The same component model, hooks and Flexbox-style layout that Ink gives
-JavaScript, mapped to Python: snake_case names, keyword arguments, and
-positional children in place of JSX.
+The JavaScript API maps to Python directly: snake_case names, keyword
+arguments, and positional children in place of JSX.
 
 ```python
 import pyink_react as ink
@@ -20,7 +19,7 @@ def Counter():
     use_effect(tick, [])
 
     return Box(
-        Text(f"{count} tests passed", color="green"),
+        Text(f"count: {count}", color="green"),
         border_style="round",
         padding=1,
     )
@@ -31,12 +30,10 @@ ink.render(Counter)
 ## Documentation
 
 Full API docs (every component, hook, and widget) live in [`docs/`](docs/) as a
-static site — no build step. Open `docs/index.html` locally, or publish it with
-GitHub Pages (Settings → Pages → Deploy from a branch → `main` / `/docs`) to get:
+static site. Navigate here:
 
-    https://praveen-nair.github.io/pyink-react/
+[https://praveen-nair.github.io/pyink-react/](https://praveen-nair.github.io/pyink-react/)
 
-See [`docs/README.md`](docs/README.md) for the one-time Pages setup.
 
 
 ## Install

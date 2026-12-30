@@ -35,6 +35,7 @@ def render(
     input: Any = None,
     exit_on_ctrl_c: bool = True,
     patch_console: bool = True,
+    theme: Any = None,
     **props: Any,
 ) -> Instance:
     """Mount ``app`` and start the live render loop.
@@ -45,6 +46,9 @@ def render(
     An :class:`~pyink_react.element.Element` or a component callable is
     accepted. A bare Element renders once (it has no hooks to re-run); a
     callable is re-invoked on every state change.
+
+    Pass ``theme=`` a :class:`~pyink_react.theme.Theme` (e.g. ``ink.MONO``) to
+    re-skin every themed widget for this app; it defaults to ``ink.DEFAULT``.
     """
     stream = output or sys.stdout
     painter = AlternatePainter(stream) if uses_alternate_screen() else InlinePainter(stream)
@@ -62,6 +66,7 @@ def render(
         painter,
         exit_on_ctrl_c=exit_on_ctrl_c,
         stdin=input,
+        theme=theme,
     )
     loop.mount()
 

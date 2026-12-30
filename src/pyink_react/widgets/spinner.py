@@ -12,7 +12,7 @@ set_interval to advance it, cleared on unmount.
 from __future__ import annotations
 
 from ..components import Text
-from ..hooks import use_effect, use_state
+from ..hooks import use_effect, use_state, use_theme
 from ..timers import clear_interval, set_interval
 
 _FRAMES: dict[str, list[str]] = {
@@ -25,9 +25,15 @@ _INTERVAL = {"dots": 0.08, "line": 0.13, "arrow": 0.1, "bounce": 0.12}
 
 
 def Spinner(*, type: str = "dots", color: str | None = None):
-    """A spinner that animates while mounted. Returns a Text element."""
+    """A spinner that animates while mounted. Returns a Text element.
+
+    ``color`` defaults to the active theme's primary color; pass an explicit
+    color to override.
+    """
     frames = _FRAMES.get(type, _FRAMES["dots"])
     interval = _INTERVAL.get(type, 0.1)
+    if color is None:
+        color = use_theme().primary
     index, set_index = use_state(0)
 
     def start():

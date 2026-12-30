@@ -29,7 +29,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ..components import Box, Text
-from ..hooks import use_input, use_state
+from ..hooks import use_input, use_state, use_theme
 from .use_clickable import use_clickable
 
 _counter = {"n": 0}
@@ -63,6 +63,7 @@ def _TabLabel(
     is_active: bool,
     active_color: str,
     hover_color: str,
+    muted_color: str,
     on_press: Callable[[], None],
 ):
     """One clickable header label. Its own fiber so ``use_clickable`` is stable.
@@ -81,7 +82,7 @@ def _TabLabel(
     elif hovered:
         label_el = Text(f" {label} ", color=hover_color, bold=True)
     else:
-        label_el = Text(f" {label} ", color="bright_black")
+        label_el = Text(f" {label} ", color=muted_color)
 
     return Box(label_el).with_props(_zone_id=zone_id)
 
@@ -93,8 +94,8 @@ def Tabs(
     on_click: Callable[[dict, int], None] | None = None,
     focus: bool = True,
     use_tab_key: bool = False,
-    active_color: str = "cyan",
-    hover_color: str = "yellow",
+    active_color: str | None = None,
+    hover_color: str | None = None,
     separator: str = "  ",
     show_content: bool = True,
 ):
@@ -111,6 +112,12 @@ def Tabs(
     - ``show_content=False`` renders only the header row (caller draws the body).
     """
     tabs = _normalize(items)
+    theme = use_theme()
+    if active_color is None:
+        active_color = theme.primary
+    if hover_color is None:
+        hover_color = theme.warning
+    muted_color = theme.muted
     index, set_index = use_state(0)
     # A zone-id prefix stable across renders of THIS Tabs instance, so each
     # label's zone id (prefix:i) is also stable.
@@ -169,6 +176,7 @@ def Tabs(
                             is_active=i == index,
                             active_color=active_color,
                             hover_color=hover_color,
+                            muted_color=muted_color,
                             on_press=lambda i=i: select(i, via_click=True),
                         )
 

@@ -358,6 +358,7 @@ class RenderLoop:
         exit_on_ctrl_c: bool = True,
         stdin: Any = None,
         stderr: Any = None,
+        theme: Any = None,
     ) -> None:
         from .app import AppHandle
         from .focus import FocusManager
@@ -368,6 +369,10 @@ class RenderLoop:
         self.props = props
         self.painter = painter
         self.exit_on_ctrl_c = exit_on_ctrl_c
+        # The theme explicitly passed to render(theme=...), or None to defer to
+        # the global fallback (ink.set_theme / ink.DEFAULT). Kept None when no
+        # theme was given so a later set_theme() can re-skin a running app.
+        self.theme = theme
         self._stdin = stdin
         self._stderr = stderr
         self.fiber = Fiber(self)
@@ -527,6 +532,11 @@ class RenderLoop:
         if not isinstance(node, Element):
             return str(node)
 
+        # Error boundary: resolve the protected children, but if resolving them
+        # raises, render the fallback instead so the whole app does not crash.
+        if node.kind == "errorboundary":
+            return self._resolve_error_boundary(node, fiber, key)
+
         # Intrinsic element: resolve each child in order against this fiber,
         # keying each child by its index so a non-component sibling still
         # reserves its slot.
@@ -538,6 +548,71 @@ class RenderLoop:
                     new_children.append(resolved)
             return Element(node.kind, node.props, tuple(new_children))
         return node
+
+    def _resolve_error_boundary(
+        self, node: Any, fiber: "Fiber", key: Any
+    ) -> Any:
+        """Resolve an ErrorBoundary element to a Box of its children or fallback.
+
+        Children are resolved under a dedicated child fiber so their hook state
+        is isolated and, on failure, does not collide with the fallback's. If
+        resolving the subtree raises, ``on_error`` is called and the fallback is
+        rendered instead; a missing fallback yields a default error message.
+        """
+        from .element import Element
+
+        on_error = node.props.get("on_error")
+        fallback = node.props.get("fallback")
+
+        # Resolve the protected subtree under its own fiber (isolated hooks).
+        body_fiber = fiber.child_fiber(key)
+        body_fiber.begin()
+        try:
+            children = []
+            for index, child_node in enumerate(node.children):
+                resolved = self._resolve_node(child_node, body_fiber, key=index)
+                if resolved is not None:
+                    children.append(resolved)
+            body_fiber.prune_unvisited_children()
+            return Element("box", {"flex_direction": "column"}, tuple(children))
+        except Exception as err:  # noqa: BLE001 - boundary catches render errors
+            # The failed subtree's fiber may be half-built; unmount it (runs
+            # cleanups depth-first) and drop it from this fiber's child maps so
+            # a later successful render rebuilds it clean.
+            try:
+                body_fiber.unmount_subtree()
+            except Exception:  # noqa: BLE001
+                pass
+            if key in fiber.children:
+                del fiber.children[key]
+                if key in fiber._child_order:
+                    fiber._child_order.remove(key)
+            if on_error is not None:
+                try:
+                    on_error(err)
+                except Exception:  # noqa: BLE001 - never let logging crash us
+                    pass
+            fb = self._error_fallback_node(fallback, err)
+            # Resolve the fallback under a distinct key so it gets a fresh fiber.
+            return self._resolve_node(fb, fiber, key=("__errboundary_fallback__", key))
+
+    def _error_fallback_node(self, fallback: Any, err: BaseException) -> Any:
+        """Build the node to render when a boundary's subtree failed."""
+        from .components import Box, Text
+
+        if callable(fallback) and not isinstance(fallback, type):
+            # A fallback(error) factory OR a plain component; try the error form
+            # first, fall back to a no-arg call for a bare component.
+            try:
+                return fallback(err)
+            except TypeError:
+                return fallback()
+        if fallback is not None:
+            return fallback
+        return Box(
+            Text(f"\u26a0 {type(err).__name__}: {err}", color="red", bold=True),
+            flex_direction="column",
+        )
 
     # -- fiber-tree aggregation -----------------------------------------
     def _run_pending_effects_tree(self) -> None:
@@ -557,24 +632,23 @@ class RenderLoop:
     def _active_input_handlers_tree(self) -> "list[InputSlot]":
         """All active use_input handlers across the tree, in visual order.
 
-        When a MODAL overlay is open, base-tree handlers are suppressed so
-        keystrokes do not leak to background widgets; only the modal overlay
-        (and any overlays above it) receive input. Non-modal overlays (toasts)
-        add their handlers on top without blocking the base.
+        When a MODAL or INERT-PARENT overlay is open, base-tree handlers are
+        suppressed so keystrokes do not leak to background widgets; only the
+        topmost blocking overlay (and anything opened after it) receive input.
+        Non-blocking overlays (toasts) add their handlers on top without
+        blocking the base.
         """
         handlers: list[InputSlot] = []
-        modal = self.has_modal_overlay()
-        if not modal:
+        blocking = self._blocking_overlay_indices()
+        if not blocking:
             for fiber in self.fiber.iter_tree_preorder():
                 handlers.extend(fiber.active_input_handlers())
-        # Overlay handlers, in open order. If modal, restrict to the topmost
-        # modal and anything opened after it (they sit above it).
+        # Overlay handlers, in open order. If a blocking overlay is open,
+        # restrict to the topmost blocker and anything opened after it (they
+        # sit above it in the z-order).
         oids = list(self._overlays)
-        if modal:
-            last_modal = max(
-                i for i, o in enumerate(oids) if self._overlays[o].get("modal")
-            )
-            oids = oids[last_modal:]
+        if blocking:
+            oids = oids[max(blocking):]
         for oid in oids:
             fiber = self._overlay_fibers.get(oid)
             if fiber is not None:
@@ -588,10 +662,15 @@ class RenderLoop:
         Overlay fibers are appended AFTER the main tree so overlay widgets (which
         paint on top) hit-test last — matching their visual z-order. Within the
         overlays, later-opened ones come last so a modal on top wins.
+
+        When a MODAL or INERT-PARENT overlay is open the base tree's mouse
+        handlers are suppressed, so background widgets cannot be clicked while
+        the overlay is up (the parent is fully inactive, not just keyboard-deaf).
         """
         handlers: list[MouseSlot] = []
-        for fiber in self.fiber.iter_tree_preorder():
-            handlers.extend(fiber.active_mouse_handlers())
+        if not self._blocking_overlay_indices():
+            for fiber in self.fiber.iter_tree_preorder():
+                handlers.extend(fiber.active_mouse_handlers())
         for oid in self._overlays:
             fiber = self._overlay_fibers.get(oid)
             if fiber is not None:
@@ -704,10 +783,12 @@ class RenderLoop:
             # Static: promote newly-appended items to permanent scrollback above
             # the live region (inline mode only). Returns the tree with Static
             # nodes emptied so they do not also appear in the live frame.
+            wrote_static = False
             if getattr(self.painter, "promotes_static", False):
                 tree, static_text = self._collect_new_static(tree)
                 if static_text:
                     self.painter.write_above(static_text)
+                    wrote_static = True
             cols, rows = terminal_size(self.painter.stream)
             self._last_size = (cols, rows)
             surface = layout(tree, cols)
@@ -750,8 +831,20 @@ class RenderLoop:
 
             self._last_zones = base_zones
             frame = surface.to_string()
-            self._last_frame = frame
-            self.painter.paint(frame)
+            # Skip the repaint entirely when the frame is byte-identical to the
+            # one already on screen: cheapest flicker/CPU guard, and it stops a
+            # real-terminal artifact where an idle re-render (resize poll, a
+            # no-op dirty tick) repaints the same frame and the inline rewind
+            # strands the top border on consoles that scroll/wrap differently
+            # than the rewind math assumes (stacked top borders on conhost).
+            # Still paint when the painter flagged a resize: the text may match
+            # but the frame needs a full clear-and-redraw recovery.
+            resized = getattr(self.painter, "_resized", False)
+            if frame != self._last_frame or resized or wrote_static:
+                self._last_frame = frame
+                self.painter.paint(frame)
+            else:
+                self._last_frame = frame
             # Commit phase: run effects queued during this render, children
             # before parents (React order). An effect may call set_state, which
             # sets _dirty; the drain loop repaints.
@@ -895,6 +988,11 @@ class RenderLoop:
         self.input_reader.stop()
         self.painter.freeze()
         self._exited.set()
+        # Release the thread-local loop so current_loop()/current_theme() do
+        # not keep pointing at a dead loop after unmount (test isolation and
+        # correct theme fallback).
+        if current_loop() is self:
+            _set_loop(None)
         # Wake a blocked wait_until_exit.
         self.scheduler.post(("exit", None))
 
@@ -1030,8 +1128,11 @@ class RenderLoop:
         returning an Element). Optional keys: ``position`` ('center',
         'top', 'bottom', 'top-left', 'top-right', 'bottom-left',
         'bottom-right', or 'anchor'), ``offset`` ((dx, dy) cells), ``anchor``
-        ((x, y) cells for position='anchor'), ``modal`` (bool; blocks input to
-        the base tree and traps focus), and ``on_dismiss`` (called when closed).
+        ((x, y) cells for position='anchor'), ``modal`` (bool; makes the parent
+        tree inactive — suppresses the base tree's keyboard AND mouse handlers
+        and traps focus, so background widgets can be neither typed into nor
+        clicked; ``inert_parent`` is an accepted synonym), and ``on_dismiss``
+        (called when closed).
         Returns the overlay id used to close it. Overlays stack in insertion
         order (later ones paint on top).
         """
@@ -1058,3 +1159,21 @@ class RenderLoop:
 
     def has_modal_overlay(self) -> bool:
         return any(e.get("modal") for e in self._overlays.values())
+
+    def has_inert_parent_overlay(self) -> bool:
+        """True if any open overlay was opened with ``inert_parent=True``."""
+        return any(e.get("inert_parent") for e in self._overlays.values())
+
+    def _blocking_overlay_indices(self) -> "list[int]":
+        """Open-order indices of overlays that block base-tree keyboard input.
+
+        An overlay blocks keyboard input to the base tree when it is ``modal``
+        OR ``inert_parent`` (the latter also blocks the mouse). The caller uses
+        ``max(...)`` of these to keep only the topmost blocker and the overlays
+        above it in the input routing.
+        """
+        return [
+            i
+            for i, e in enumerate(self._overlays.values())
+            if e.get("modal") or e.get("inert_parent")
+        ]
